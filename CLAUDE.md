@@ -45,6 +45,21 @@ MySQL 8.4 dans Docker : conteneur `soloinvoice-mysql`, port **3307** (le 3306 es
 - Pas de `@phpstan-ignore` ni de baseline : on corrige la vraie cause. Pour lire un tableau `mixed` de façon typée : `Arr::string()`, `Arr::array()`, `data_get()`.
 - Un fichier de classe et sa classe portent **le même nom** (sinon l'autoloader ne la trouve pas).
 
+## Front-end : découpage en composants Blade (comme dans Idea)
+Modèle de référence : `C:\Users\steph\Herd\idea\resources\views\components\`. Composants **anonymes** (un fichier Blade avec `@props`, pas de classe PHP), rangés dans `resources/views/components/` par dossier :
+- **`layout/`** : `layout.blade.php` (squelette HTML, `@vite`, `<x-layout.nav />`, `<main>{{ $slot }}</main>`, message flash `@session('success')` avec Alpine) et `nav.blade.php`. Chaque page commence par `<x-layout>`.
+- **`form/`** : un composant par rôle.
+  - `form.blade.php` : le cadre d'un formulaire de page (props `title`, `description`, puis `{{ $slot }}`). Utilisé `<x-form title="…" description="…">` autour du `<form>`.
+  - `field.blade.php` : **un champ** = label + input (ou `textarea` si `type="textarea"`) + erreur. Props `label`, `name`, `type`, `value` ; valeur `old($name, $value)` ; `{{ $attributes }}` transmet `required`, `placeholder`, `autofocus`…
+  - `error.blade.php` : le message `@error($name)` d'un champ. Utilisé seul pour les champs spéciaux (boutons de choix, fichier, listes Alpine).
+- **Composants d'interface réutilisables** à la racine : `card.blade.php` (prop `is` pour choisir la balise, `$attributes->class(...)`), `modal.blade.php` (Alpine, ouverte par l'événement `open-modal`, fermée par `close-modal`, Échap ou clic extérieur ; s'ouvre seule s'il y a des erreurs), `status-label.blade.php` (badge coloré selon un statut, avec `match`).
+- **Icônes** : Blade Heroicons (`<x-heroicon-o-nom />`, liste sur heroicons.com) ; un composant `icons/` seulement pour une icône qui n'existe pas dans Heroicons.
+- **Mode sombre** : classe `dark` sur `<html>` (script anti-flash dans le layout + `<x-theme-toggle />`), couleurs redéfinies sous `.dark` dans `app.css` ; utiliser les couleurs nommées du thème pour que tout bascule seul, `dark:` seulement pour un cas particulier.
+- **Un dossier par modèle** pour ses composants propres, ex. `invoice/modal-form.blade.php` : **un seul formulaire pour créer et modifier** (prop `invoice` par défaut `new Invoice()`, puis `$invoice->exists` pour choisir titre, route, `@method('PATCH')` et texte du bouton).
+- **Pages** dans un dossier par ressource (`client/index.blade.php`, `client/show.blade.php`, `auth/login.blade.php`…) : elles assemblent les composants, sans HTML de formulaire répété à la main.
+- **Classes CSS** dans `resources/css/components/` (`btn.css`, `form.css`), importées dans `app.css` avec `layer(components)` : `btn`, `btn-outlined`, `input`, `textarea`, `label`, `error`… Couleurs du thème dans `@theme` (`--color-background`, `--color-primary`…).
+- Dès qu'un morceau d'interface se répète, en faire un composant. Ce découpage pourra évoluer plus tard ; pour l'instant, on suit Idea.
+
 ## Sécurité
 - `{{ }}` partout dans Blade. `{!! !!}` seulement pour du HTML qu'on a nettoyé soi-même.
 - Markdown affiché avec `{!! !!}` : toujours `->markdown(['html_input' => 'escape', 'allow_unsafe_links' => false])`, sinon faille XSS (`<img onerror>`, liens `javascript:`).
@@ -60,6 +75,7 @@ La règle des cas d'échec est dans `~/.claude/CLAUDE.md`. Dans ce projet :
 - Pour du HTML exact, `$this->get(...)->assertSee('<strong>x</strong>', false)`.
 
 ## Pièges connus
+- **Playwright fixé à 1.65.1** (`--save-exact`) : la 1.66.0 casse tous les tests navigateur sous Windows (« Playwright is not installed » / « process … has stopped unexpectedly » : le serveur Playwright s'arrête dès son démarrage). Ne pas mettre à jour sans relancer `php artisan test --compact tests/Browser`.
 - Images envoyées par les utilisateurs : `php artisan storage:link`, sinon elles ne s'affichent pas (le serveur ne sert que le dossier `public/`).
 - `php artisan test` sans chemin ne lance PAS les tests navigateur si `phpunit.xml` ne déclare que `tests/Unit` et `tests/Feature`.
 - Un test hors des dossiers listés dans `tests/Pest.php` n'a pas l'application Laravel (« A facade root has not been set »).
@@ -175,6 +191,13 @@ This project has domain-specific skills available in `**/skills/**`. You MUST ac
 
 - Laravel can be deployed using [Laravel Cloud](https://cloud.laravel.com/), which is the fastest way to deploy and scale production Laravel applications.
 - Activate the `deploying-to-cloud` skill whenever deploying to Laravel Cloud, configuring Cloud environments or resources, using the Cloud CLI, or troubleshooting Cloud deployments.
+
+=== herd rules ===
+
+# Laravel Herd
+
+- The application is served by Laravel Herd at `https?://[kebab-case-project-dir].test`. Use the `get-absolute-url` tool to generate valid URLs. Never run commands to serve the site. It is always available.
+- Use the `herd` CLI to manage services, PHP versions, and sites (e.g. `herd sites`, `herd services:start <service>`, `herd php:list`). Run `herd list` to discover all available commands.
 
 === laravel/core rules ===
 

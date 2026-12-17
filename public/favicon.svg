@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" role="img" aria-label="SoloInvoice">
+    <rect width="48" height="48" rx="11" fill="#047857"/>
+    <path d="M14 9h14l8 8v22a2 2 0 0 1-2 2H14a2 2 0 0 1-2-2V11a2 2 0 0 1 2-2Z" fill="#ffffff"/>
+    <path d="M28 9v6a2 2 0 0 0 2 2h6" fill="#d1fae5"/>
+    <path d="m17.5 29.5 4.5 4.5 8.5-9.5" fill="none" stroke="#047857" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
