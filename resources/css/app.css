@@ -1,6 +1,7 @@
 @import 'tailwindcss';
 
 @import './components/btn.css' layer(components);
+@import './components/theme-toggle.css' layer(components);
 
 @plugin "@tailwindcss/typography";
 
@@ -21,11 +22,13 @@
     --color-primary-soft: oklch(0.97 0.025 165);
     --color-border: oklch(0.92 0.01 165);
     --color-muted-foreground: oklch(0.48 0.02 165);
+    --color-danger: oklch(0.5 0.19 27);
+    --color-danger-soft: oklch(0.97 0.02 27);
 }
 
 /*
- * Mode sombre : on redéfinit les mêmes variables sous `.dark` (classe posée sur <html>).
- * Les utilitaires (bg-background, text-primary…) lisent var(--color-…), donc tout bascule seul.
+ * Dark mode: the same variables are redefined under `.dark` (class set on <html>).
+ * The utilities (bg-background, text-primary...) read var(--color-...), so everything switches on its own.
  */
 @layer base {
     :root {
@@ -43,6 +46,8 @@
         --color-primary-soft: oklch(0.25 0.04 165);
         --color-border: oklch(0.32 0.025 165);
         --color-muted-foreground: oklch(0.74 0.03 165);
+        --color-danger: oklch(0.76 0.14 25);
+        --color-danger-soft: oklch(0.27 0.05 25);
     }
 }
 

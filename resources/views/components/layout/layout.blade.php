@@ -9,7 +9,7 @@
         <link rel="icon" href="/favicon.svg" type="image/svg+xml">
         <link rel="icon" href="/favicon.ico" sizes="any">
 
-        {{-- Anti-flash : applique le thème avant le premier affichage (choix enregistré, sinon préférence du système). --}}
+        {{-- Anti-flash: applies the theme before the first paint (saved choice, otherwise the system preference). --}}
         <script>
             (function () {
                 var theme = null;

@@ -1,0 +1,124 @@
+/* ---------- Light / dark button ---------- */
+
+.theme-toggle {
+    display: inline-grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: calc(var(--spacing) * 11);
+    height: calc(var(--spacing) * 11);
+    border: 1px solid var(--color-border);
+    border-radius: 9999px;
+    background: var(--color-primary-soft);
+    color: var(--color-primary);
+    cursor: pointer;
+    transition: transform 150ms ease;
+}
+
+.theme-toggle:hover {
+    border-color: var(--color-primary);
+}
+
+.theme-toggle:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+}
+
+.theme-toggle:active {
+    transform: scale(0.92);
+}
+
+/* Both icons share the same grid cell: they are always stacked on top of each other. */
+.theme-toggle-icon {
+    grid-area: 1 / 1;
+    pointer-events: none;
+    transition:
+        opacity 280ms ease,
+        transform 280ms cubic-bezier(0.22, 1, 0.36, 1),
+        filter 280ms ease;
+}
+
+/* Visible state. */
+.theme-toggle-moon,
+.dark .theme-toggle-sun {
+    opacity: 1;
+    transform: none;
+    filter: blur(0);
+}
+
+/* Hidden state: blurred, small, and slightly rotated. */
+.theme-toggle-sun {
+    opacity: 0;
+    transform: rotate(-90deg) scale(0.5);
+    filter: blur(4px);
+}
+
+.dark .theme-toggle-moon {
+    opacity: 0;
+    transform: rotate(90deg) scale(0.5);
+    filter: blur(4px);
+}
+
+/* Reduced motion: the change stays visible (fade), without rotation, scaling, or blur. */
+@media (prefers-reduced-motion: reduce) {
+    .theme-toggle,
+    .theme-toggle:active {
+        transform: none;
+    }
+
+    .theme-toggle-icon,
+    .theme-toggle-sun,
+    .dark .theme-toggle-moon {
+        transform: none;
+        filter: none;
+        transition: opacity 150ms ease;
+    }
+}
+
+/* ---------- Theme change: the new theme is revealed from the button ---------- */
+
+/* No cross-fade by default: the old theme stays underneath, the new one grows on top. */
+::view-transition-old(root),
+::view-transition-new(root) {
+    animation: none;
+    mix-blend-mode: normal;
+}
+
+::view-transition-new(root) {
+    animation: theme-reveal 550ms cubic-bezier(0.4, 0, 0.2, 1) both;
+}
+
+/* The transition never blocks clicks (otherwise a quick click on the button would be swallowed). */
+::view-transition {
+    pointer-events: none;
+}
+
+/* Variables set by resources/js/theme-toggle.js: centre of the button and radius to the farthest corner. */
+@keyframes theme-reveal {
+    from {
+        clip-path: circle(0 at var(--theme-x, 50%) var(--theme-y, 50%));
+    }
+
+    to {
+        clip-path: circle(var(--theme-radius, 150vmax) at var(--theme-x, 50%) var(--theme-y, 50%));
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    ::view-transition-group(*),
+    ::view-transition-old(*),
+    ::view-transition-new(*) {
+        animation: none !important;
+    }
+}
+
+/*
+ * During the change, colours switch without fading: otherwise the buttons (.btn...) would lag
+ * 150 ms behind the rest of the page. Only transform, opacity, and filter keep their transitions
+ * (button icons, press effect on click).
+ */
+.theme-switching,
+.theme-switching *,
+.theme-switching ::before,
+.theme-switching ::after {
+    transition-property: transform, opacity, filter !important;
+}
