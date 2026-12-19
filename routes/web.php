@@ -32,3 +32,6 @@ Route::middleware('auth')->group(function (): void {
     Route::delete('/clients/{client}', [ClientController::class, 'destroy'])->name('client.destroy');
     Route::post('/logout', [SessionsController::class, 'destroy'])->name('logout');
 });
+
+// Unknown addresses go through the web middleware, so the 404 page knows who is logged in.
+Route::fallback(fn () => abort(404));
