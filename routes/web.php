@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Http\Controllers\BusinessController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\RegisteredUserController;
 use App\Http\Controllers\SessionsController;
@@ -21,5 +22,7 @@ Route::middleware('auth')->group(function (): void {
     Route::view('/dashboard', 'dashboard')->name('dashboard');
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
+    Route::get('/business', [BusinessController::class, 'edit'])->name('business.edit');
+    Route::patch('/business', [BusinessController::class, 'update'])->name('business.update');
     Route::post('/logout', [SessionsController::class, 'destroy'])->name('logout');
 });

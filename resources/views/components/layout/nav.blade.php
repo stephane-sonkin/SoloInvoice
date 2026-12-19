@@ -19,13 +19,15 @@
             <x-theme-toggle data-test="theme-toggle" />
 
             @guest
-                <a href="{{ route('login') }}" class="btn btn-outlined max-lg:px-3" data-test="nav-login">Log in</a>
-                <a href="{{ route('register') }}" class="btn max-lg:px-3" data-test="nav-start">Get started</a>
+                {{-- "Get started" is green everywhere, except on the login page where "Log in" is green. --}}
+                <x-layout.nav-link route="login" class="max-lg:px-3" data-test="nav-login">Log in</x-layout.nav-link>
+                <x-layout.nav-link route="register" :active="! request()->routeIs('login')" class="max-lg:px-3" data-test="nav-start">Get started</x-layout.nav-link>
             @endguest
 
             @auth
-                <a href="{{ route('dashboard') }}" class="btn max-lg:px-3" data-test="nav-dashboard">Dashboard</a>
-                <a href="{{ route('profile.edit') }}" class="btn btn-outlined max-lg:px-3" data-test="nav-profile">My profile</a>
+                <x-layout.nav-link route="dashboard" class="max-lg:px-3" data-test="nav-dashboard">Dashboard</x-layout.nav-link>
+                <x-layout.nav-link route="business.edit" class="max-lg:px-3" data-test="nav-business">My business</x-layout.nav-link>
+                <x-layout.nav-link route="profile.edit" class="max-lg:px-3" data-test="nav-profile">My profile</x-layout.nav-link>
 
                 <form action="{{ route('logout') }}" method="POST">
                     @csrf
@@ -59,13 +61,14 @@
             @guest
                 <a href="{{ route('home') }}#features" @click="open = false" class="py-2 text-base font-medium">Features</a>
                 <a href="{{ route('home') }}#how-it-works" @click="open = false" class="py-2 text-base font-medium">How it works</a>
-                <a href="{{ route('login') }}" class="btn btn-outlined" data-test="nav-login-mobile">Log in</a>
-                <a href="{{ route('register') }}" class="btn" data-test="nav-start-mobile">Get started</a>
+                <x-layout.nav-link route="login" data-test="nav-login-mobile">Log in</x-layout.nav-link>
+                <x-layout.nav-link route="register" :active="! request()->routeIs('login')" data-test="nav-start-mobile">Get started</x-layout.nav-link>
             @endguest
 
             @auth
-                <a href="{{ route('dashboard') }}" class="btn" data-test="nav-dashboard-mobile">Dashboard</a>
-                <a href="{{ route('profile.edit') }}" class="btn btn-outlined" data-test="nav-profile-mobile">My profile</a>
+                <x-layout.nav-link route="dashboard" data-test="nav-dashboard-mobile">Dashboard</x-layout.nav-link>
+                <x-layout.nav-link route="business.edit" data-test="nav-business-mobile">My business</x-layout.nav-link>
+                <x-layout.nav-link route="profile.edit" data-test="nav-profile-mobile">My profile</x-layout.nav-link>
 
                 <form action="{{ route('logout') }}" method="POST">
                     @csrf
