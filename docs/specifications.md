@@ -447,13 +447,13 @@ Les cas simples (comptes) restent dans le contrôleur, comme dans Idea.
 | Vues | `business/edit`, composant `layout/nav-link` (bouton de la page actuelle en vert) |
 | Tests | `EditBusinessTest`, `NavigationTest` |
 
-### Phase 3 — Clients
+### Phase 3 — Clients ✅ (faite)
 | Type | Fichiers |
 |---|---|
 | Modèle | `Client` + migration + factory |
-| Contrôleur / Actions | `ClientController` (index, show, store, update, destroy), `CreateClient`, `UpdateClient` |
-| Validation / Droits | `StoreClientRequest`, `UpdateClientRequest`, `ClientPolicy` |
-| Vues | `client/index`, `client/show`, `components/client/modal-form` |
+| Contrôleur | `ClientController` (index, show, store, update, destroy). Pas d'Action : une seule table est écrite |
+| Validation / Droits | `ClientRequest` (le même pour créer et modifier), `ClientPolicy` |
+| Vues | `client/index`, `client/show`, `components/modal`, `components/client/modal-form`, `components/client/detail` |
 
 ### Phase 4 — Projets et suivi du temps
 | Type | Fichiers |
