@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Http\Controllers\BusinessController;
+use App\Http\Controllers\ClientController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\RegisteredUserController;
 use App\Http\Controllers\SessionsController;
@@ -24,5 +25,10 @@ Route::middleware('auth')->group(function (): void {
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::get('/business', [BusinessController::class, 'edit'])->name('business.edit');
     Route::patch('/business', [BusinessController::class, 'update'])->name('business.update');
+    Route::get('/clients', [ClientController::class, 'index'])->name('client.index');
+    Route::post('/clients', [ClientController::class, 'store'])->name('client.store');
+    Route::get('/clients/{client}', [ClientController::class, 'show'])->name('client.show');
+    Route::patch('/clients/{client}', [ClientController::class, 'update'])->name('client.update');
+    Route::delete('/clients/{client}', [ClientController::class, 'destroy'])->name('client.destroy');
     Route::post('/logout', [SessionsController::class, 'destroy'])->name('logout');
 });

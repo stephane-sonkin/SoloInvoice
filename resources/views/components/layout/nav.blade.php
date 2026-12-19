@@ -26,6 +26,7 @@
 
             @auth
                 <x-layout.nav-link route="dashboard" class="max-lg:px-3" data-test="nav-dashboard">Dashboard</x-layout.nav-link>
+                <x-layout.nav-link route="client.index" :active="request()->routeIs('client.*')" class="max-lg:px-3" data-test="nav-clients">Clients</x-layout.nav-link>
                 <x-layout.nav-link route="business.edit" class="max-lg:px-3" data-test="nav-business">My business</x-layout.nav-link>
                 <x-layout.nav-link route="profile.edit" class="max-lg:px-3" data-test="nav-profile">My profile</x-layout.nav-link>
 
@@ -67,6 +68,7 @@
 
             @auth
                 <x-layout.nav-link route="dashboard" data-test="nav-dashboard-mobile">Dashboard</x-layout.nav-link>
+                <x-layout.nav-link route="client.index" :active="request()->routeIs('client.*')" data-test="nav-clients-mobile">Clients</x-layout.nav-link>
                 <x-layout.nav-link route="business.edit" data-test="nav-business-mobile">My business</x-layout.nav-link>
                 <x-layout.nav-link route="profile.edit" data-test="nav-profile-mobile">My profile</x-layout.nav-link>
 

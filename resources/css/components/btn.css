@@ -57,6 +57,22 @@ button {
     outline-color: var(--color-primary-foreground);
 }
 
+/* Destructive action (e.g. "Delete client"): red, readable in light and dark. */
+.btn.btn-danger {
+    background: var(--color-danger);
+    border-color: var(--color-danger);
+    color: var(--color-danger-foreground);
+}
+
+.btn.btn-danger:hover {
+    background: color-mix(in srgb, black 12%, var(--color-danger));
+    border-color: color-mix(in srgb, black 12%, var(--color-danger));
+}
+
+.btn.btn-danger:focus-visible {
+    outline-color: var(--color-danger);
+}
+
 /* Main action of a page: full-width button, taller and bigger. */
 .btn.btn-block {
     display: flex;
