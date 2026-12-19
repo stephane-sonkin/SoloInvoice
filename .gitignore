@@ -27,3 +27,10 @@ Homestead.yaml
 Thumbs.db
 /tests/Browser/Screenshots
 /tests/Browser/Traces
+
+# AI assistant files (kept on this computer only)
+/.claude
+/.mcp.json
+/AGENTS.md
+/CLAUDE.md
+/boost.json
