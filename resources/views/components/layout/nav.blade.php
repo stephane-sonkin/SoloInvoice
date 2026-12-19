@@ -6,18 +6,32 @@
                 <x-logo class="text-xl" />
             </a>
 
+            @guest
                 <div class="hidden items-center gap-x-4 whitespace-nowrap md:flex lg:gap-x-8" data-test="nav-links">
                     <a href="{{ route('home') }}#features" class="text-sm font-medium text-muted-foreground hover:text-foreground">Features</a>
                     <a href="{{ route('home') }}#how-it-works" class="text-sm font-medium text-muted-foreground hover:text-foreground">How it works</a>
                 </div>
+            @endguest
         </div>
 
         {{-- Large screen --}}
         <div class="hidden items-center gap-x-2 whitespace-nowrap md:flex lg:gap-x-3">
             <x-theme-toggle data-test="theme-toggle" />
 
-                <a href="#features" class="btn btn-outlined max-lg:px-3" data-test="nav-login">Log in</a>
-                <a href="#features" class="btn max-lg:px-3" data-test="nav-start">Get started</a>
+            @guest
+                <a href="{{ route('login') }}" class="btn btn-outlined max-lg:px-3" data-test="nav-login">Log in</a>
+                <a href="{{ route('register') }}" class="btn max-lg:px-3" data-test="nav-start">Get started</a>
+            @endguest
+
+            @auth
+                <a href="{{ route('dashboard') }}" class="btn max-lg:px-3" data-test="nav-dashboard">Dashboard</a>
+                <a href="{{ route('profile.edit') }}" class="btn btn-outlined max-lg:px-3" data-test="nav-profile">My profile</a>
+
+                <form action="{{ route('logout') }}" method="POST">
+                    @csrf
+                    <button type="submit" class="btn btn-ghost max-lg:px-3" data-test="nav-logout">Log out</button>
+                </form>
+            @endauth
         </div>
 
         {{-- Small screen: theme button and menu button --}}
@@ -42,10 +56,22 @@
     {{-- Small screen menu --}}
     <div id="mobile-menu" x-show="open" x-cloak class="border-t border-border px-6 pb-6 pt-4 md:hidden" data-test="nav-mobile">
         <div class="flex flex-col gap-y-3">
+            @guest
                 <a href="{{ route('home') }}#features" @click="open = false" class="py-2 text-base font-medium">Features</a>
                 <a href="{{ route('home') }}#how-it-works" @click="open = false" class="py-2 text-base font-medium">How it works</a>
-                <a href="#features" class="btn btn-outlined" data-test="nav-login-mobile">Log in</a>
-                <a href="#features" class="btn" data-test="nav-start-mobile">Get started</a>
+                <a href="{{ route('login') }}" class="btn btn-outlined" data-test="nav-login-mobile">Log in</a>
+                <a href="{{ route('register') }}" class="btn" data-test="nav-start-mobile">Get started</a>
+            @endguest
+
+            @auth
+                <a href="{{ route('dashboard') }}" class="btn" data-test="nav-dashboard-mobile">Dashboard</a>
+                <a href="{{ route('profile.edit') }}" class="btn btn-outlined" data-test="nav-profile-mobile">My profile</a>
+
+                <form action="{{ route('logout') }}" method="POST">
+                    @csrf
+                    <button type="submit" class="btn btn-ghost w-full" data-test="nav-logout-mobile">Log out</button>
+                </form>
+            @endauth
         </div>
     </div>
 </header>

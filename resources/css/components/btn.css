@@ -15,8 +15,9 @@ button {
     font-size: var(--text-sm);
     font-weight: var(--font-weight-semibold);
     line-height: 1.25;
+    min-height: calc(var(--spacing) * 11);
     cursor: pointer;
-    transition: background-color 150ms ease, border-color 150ms ease;
+    transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease, transform 150ms ease;
 }
 
 .btn:hover {
@@ -54,4 +55,31 @@ button {
 
 .btn.btn-light:focus-visible {
     outline-color: var(--color-primary-foreground);
+}
+
+/* Main action of a page: full-width button, taller and bigger. */
+.btn.btn-block {
+    display: flex;
+    width: 100%;
+    min-height: calc(var(--spacing) * 12);
+    font-size: var(--text-base);
+}
+
+/* Subtle button (e.g. "Log out"): no background or border. */
+.btn.btn-ghost {
+    background: transparent;
+    border-color: transparent;
+    color: var(--color-muted-foreground);
+}
+
+.btn.btn-ghost:hover {
+    background: var(--color-primary-soft);
+    border-color: transparent;
+    color: var(--color-foreground);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .btn {
+        transition: none;
+    }
 }

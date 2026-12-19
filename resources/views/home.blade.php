@@ -13,7 +13,7 @@
                     SoloInvoice helps you manage your clients and your time, email PDF invoices, and get paid online by card, without chasing late payments.
                 </p>
                 <div class="flex flex-col gap-3 sm:flex-row">
-                    <a href="#features" class="btn" data-test="start-free">Start for free</a>
+                    <a href="{{ route('register') }}" class="btn" data-test="start-free">Start for free</a>
                     <a href="#features" class="btn btn-outlined" data-test="see-features">See features</a>
                 </div>
             </div>
@@ -102,7 +102,7 @@
         <div class="mx-auto flex max-w-4xl flex-col items-center gap-6 px-6 py-16 text-center md:py-20">
             <h2 class="text-3xl font-bold tracking-tight text-balance sm:text-4xl">Ready to get paid faster?</h2>
             <p class="max-w-xl text-lg text-primary-foreground/90">Say goodbye to forgotten invoices and awkward follow-ups.</p>
-            <a href="#features" class="btn btn-light" data-test="final-cta-button">Start for free</a>
+            <a href="{{ route('register') }}" class="btn btn-light" data-test="final-cta-button">Start for free</a>
         </div>
     </section>
 </x-layout>
