@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 use App\Models\Client;
 use App\Models\User;
+use Illuminate\Database\Events\QueryExecuted;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
 
 it('shows the 404 page to a guest on an unknown address', function (): void {
@@ -148,4 +150,115 @@ it('keeps the data of other users untouched when a client page is missing', func
 
     expect(Client::count())->toBe(1)
         ->and($client->fresh())->not->toBeNull();
+});
+
+it('shows the 419 page to a guest with a link to the home page', function (): void {
+    Route::middleware('web')->get('/test-expired', fn () => abort(419));
+
+    $this->get('/test-expired')
+        ->assertStatus(419)
+        ->assertSee('This page has expired');
+
+    visit('/test-expired')
+        ->assertSeeIn('@error-code', '419')
+        ->assertSeeIn('@error-title', 'This page has expired')
+        ->assertVisible('@nav-login')
+        ->assertMissing('@nav-dashboard')
+        ->assertSeeIn('@error-button', 'Back to home')
+        ->assertNoJavascriptErrors();
+});
+
+it('shows the 419 page to a logged in user with a link to the dashboard', function (): void {
+    Route::middleware('web')->get('/test-expired', fn () => abort(419));
+
+    $this->actingAs(User::factory()->create());
+
+    $this->get('/test-expired')
+        ->assertStatus(419)
+        ->assertSee('This page has expired');
+
+    visit('/test-expired')
+        ->on()->desktop()
+        ->assertSeeIn('@error-code', '419')
+        ->assertSeeIn('@error-title', 'This page has expired')
+        ->assertVisible('@nav-dashboard')
+        ->assertMissing('@nav-login')
+        ->assertSeeIn('@error-button', 'Back to dashboard')
+        ->assertNoJavascriptErrors();
+});
+
+it('sends a user back to the dashboard from the 419 page', function (): void {
+    Route::middleware('web')->get('/test-expired', fn () => abort(419));
+
+    $this->actingAs(User::factory()->create());
+
+    visit('/test-expired')
+        ->click('@error-button')
+        ->assertPathIs('/dashboard');
+});
+
+it('shows the 419 page and saves nothing when a form is sent with a wrong security token', function (): void {
+    $user = User::factory()->create();
+
+    // Laravel skips the CSRF check while the tests run: pretend to be a normal environment.
+    $this->app->detectEnvironment(fn (): string => 'local');
+
+    $this->actingAs($user)
+        ->post(route('client.store'), ['name' => 'Jane Doe', 'email' => 'jane@example.com'], ['X-CSRF-TOKEN' => 'wrong-token'])
+        ->assertStatus(419)
+        ->assertSee('This page has expired')
+        ->assertDontSee('CSRF');
+
+    expect($user->clients()->count())->toBe(0);
+});
+
+it('shows the 500 page without leaking the detail of the error', function (): void {
+    config(['app.debug' => false]);
+
+    Route::middleware('web')->get('/test-crash', fn () => throw new RuntimeException('secret detail'));
+
+    $this->get('/test-crash')
+        ->assertStatus(500)
+        ->assertSee('Something went wrong')
+        ->assertDontSee('secret detail')
+        ->assertDontSee('RuntimeException');
+
+    visit('/test-crash')
+        ->assertSeeIn('@error-code', '500')
+        ->assertSeeIn('@error-title', 'Something went wrong')
+        ->assertDontSee('secret detail')
+        ->assertDontSee('RuntimeException')
+        ->assertSeeIn('@error-button', 'Back to home')
+        ->assertNoJavascriptErrors();
+});
+
+it('sends the visitor back to the home page from the 500 page', function (): void {
+    config(['app.debug' => false]);
+
+    Route::middleware('web')->get('/test-crash', fn () => throw new RuntimeException('secret detail'));
+
+    $this->actingAs(User::factory()->create());
+
+    $this->get('/test-crash')
+        ->assertStatus(500)
+        ->assertSee('href="/"', false);
+
+    visit('/test-crash')
+        ->assertSeeIn('@error-title', 'Something went wrong')
+        ->click('@error-button')
+        ->assertPathIs('/');
+});
+
+it('renders the 500 page without running any SQL query', function (): void {
+    $this->actingAs(User::factory()->create());
+
+    $queries = [];
+    DB::listen(function (QueryExecuted $query) use (&$queries): void {
+        $queries[] = $query->sql;
+    });
+
+    $html = view('errors.500')->render();
+
+    expect($html)->toContain('Something went wrong')
+        ->and($queries)->toBe([]);
 });

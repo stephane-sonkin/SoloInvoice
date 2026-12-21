@@ -56,7 +56,7 @@ it('deletes nothing when the confirmation is cancelled', function (): void {
         ->assertVisible('@modal-delete-client')
         ->click('@client-delete-cancel')
         ->assertMissing('@modal-delete-client')
-        ->assertPathIs('/clients/'.$this->client->id)
+        ->assertPathIs('/clients/'.$this->client->slug)
         ->assertSeeIn('@client-details', $this->client->email);
 
     expect(Client::find($this->client->id))->not->toBeNull();

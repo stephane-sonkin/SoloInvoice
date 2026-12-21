@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
+use App\Actions\GenerateClientSlug;
 use App\Http\Requests\ClientRequest;
 use App\Models\Client;
 use App\Models\User;
@@ -27,9 +28,12 @@ class ClientController extends Controller
     /**
      * Store a newly created resource in storage.
      */
-    public function store(ClientRequest $request, #[CurrentUser] User $user): RedirectResponse
+    public function store(ClientRequest $request, #[CurrentUser] User $user, GenerateClientSlug $generateSlug): RedirectResponse
     {
-        $user->clients()->create($request->validated());
+        $data = $request->validated();
+        $data['slug'] = $generateSlug->handle($user, $request->string('name')->toString());
+
+        $user->clients()->create($data);
 
         return to_route('client.index')->with('success', 'Client created!');
     }
@@ -49,11 +53,20 @@ class ClientController extends Controller
     /**
      * Update the specified resource in storage.
      */
-    public function update(ClientRequest $request, Client $client): RedirectResponse
+    public function update(ClientRequest $request, Client $client, #[CurrentUser] User $user, GenerateClientSlug $generateSlug): RedirectResponse
     {
         Gate::authorize('workWith', $client);
 
-        $client->update($request->validated());
+        $data = $request->validated();
+
+        // The address only changes when the name changes.
+        $name = $request->string('name')->toString();
+
+        if ($name !== $client->name) {
+            $data['slug'] = $generateSlug->handle($user, $name, $client);
+        }
+
+        $client->update($data);
 
         return to_route('client.show', $client)->with('success', 'Client updated!');
     }

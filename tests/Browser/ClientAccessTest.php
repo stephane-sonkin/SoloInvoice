@@ -39,15 +39,15 @@ it('redirects a guest to the login page and changes nothing', function (string $
 
 it('sends a guest who visits the client list in the browser to the login page', function (): void {
     visit('/clients')->assertPathIs('/login');
-    visit('/clients/'.$this->client->id)->assertPathIs('/login');
+    visit('/clients/'.$this->client->slug)->assertPathIs('/login');
 });
 
-it('forbids a user to see, update or delete the client of another user', function (string $method, string $route, bool $withData): void {
+it('gives a 404 to a user who sees, updates or deletes the client of another user and changes nothing', function (string $method, string $route, bool $withData): void {
     $intruder = User::factory()->create();
 
     $this->actingAs($intruder)
         ->call($method, route($route, $this->client), $withData ? $this->validData : [])
-        ->assertForbidden();
+        ->assertNotFound();
 
     expect(Client::count())->toBe(1)
         ->and($this->client->fresh())
@@ -60,10 +60,17 @@ it('forbids a user to see, update or delete the client of another user', functio
     'delete' => ['DELETE', 'client.destroy', false],
 ]);
 
+it('refuses in the client policy to work with the client of another user', function (): void {
+    $intruder = User::factory()->create();
+
+    expect($intruder->cannot('workWith', $this->client))->toBeTrue()
+        ->and($this->owner->can('workWith', $this->client))->toBeTrue();
+});
+
 it('does not show the details of a client of another user in the browser', function (): void {
     $this->actingAs(User::factory()->create());
 
-    visit('/clients/'.$this->client->id)
+    visit('/clients/'.$this->client->slug)
         ->assertDontSee('Owner Client')
         ->assertDontSee('owner@example.com');
 });

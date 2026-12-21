@@ -310,6 +310,7 @@ erDiagram
         bigint id PK
         bigint user_id FK
         string name
+        string slug "unique par utilisateur"
         string company
         string email
         string phone
@@ -451,9 +452,13 @@ Les cas simples (comptes) restent dans le contrôleur, comme dans Idea.
 | Type | Fichiers |
 |---|---|
 | Modèle | `Client` + migration + factory |
-| Contrôleur | `ClientController` (index, show, store, update, destroy). Pas d'Action : une seule table est écrite |
+| Contrôleur | `ClientController` (index, show, store, update, destroy) |
+| Action | `GenerateClientSlug` : l'adresse d'un client vient de son nom (`/clients/marie-cormier`, puis `-2` en cas de doublon chez le même utilisateur) |
 | Validation / Droits | `ClientRequest` (le même pour créer et modifier), `ClientPolicy` |
 | Vues | `client/index`, `client/show`, `components/modal`, `components/client/modal-form`, `components/client/detail` |
+| Pages d'erreur | `errors/404`, `403`, `419`, `500`, `components/error-page`, `Route::fallback` |
+
+Le client d'un autre utilisateur donne une **404** (pas une 403) : un nom se devine, et une 403 révélerait que ce client existe.
 
 ### Phase 4 — Projets et suivi du temps
 | Type | Fichiers |

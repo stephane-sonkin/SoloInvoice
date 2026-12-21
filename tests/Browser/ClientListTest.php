@@ -72,7 +72,7 @@ it('opens the page of a client when its card is clicked', function (): void {
 
     visit('/clients')
         ->click('@client-card')
-        ->assertPathIs('/clients/'.$client->id)
+        ->assertPathIs('/clients/'.$client->slug)
         ->assertSeeIn('@client-details', 'jane@example.com')
         ->click('@client-back')
         ->assertPathIs('/clients');

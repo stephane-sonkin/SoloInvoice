@@ -60,7 +60,7 @@ it('updates the client, shows a message and goes back to the client page', funct
 
     $page->press('@client-submit')
         ->assertSee('Client updated!')
-        ->assertPathIs('/clients/'.$this->client->id)
+        ->assertPathIs('/clients/new-name')
         ->assertSeeIn('@client-details', 'new@example.com')
         ->assertSeeIn('@client-company', 'New Company')
         ->assertSeeIn('@client-phone', '506-555-9999')
@@ -112,7 +112,7 @@ it('does not change anything when the edit form is cancelled', function (): void
         ->fill('name', 'Typed but cancelled')
         ->click('@client-cancel')
         ->assertMissing('@modal-edit-client')
-        ->assertPathIs('/clients/'.$this->client->id);
+        ->assertPathIs('/clients/'.$this->client->slug);
 
     expect($this->client->fresh()->name)->toBe('Old Name');
 });
@@ -137,7 +137,7 @@ it('refuses invalid data typed in the form, shows the error, keeps the typed val
         : $message;
 
     $page->press('@client-submit')
-        ->assertPathIs('/clients/'.$this->client->id)
+        ->assertPathIs('/clients/'.$this->client->slug)
         ->assertSeeIn('@error-'.$field, $shownMessage)
         ->assertVisible('@modal-edit-client')
         ->assertMissing('@modal-delete-client');
@@ -182,7 +182,7 @@ it('keeps the client of the logged in user even when another user id is sent', f
 
     $this->actingAs($this->user)
         ->patch(route('client.update', $this->client), [...EDIT_CLIENT_NEW_VALUES, 'user_id' => $other->id])
-        ->assertRedirect(route('client.show', $this->client));
+        ->assertRedirect(route('client.show', $this->client->fresh()));
 
     expect($this->client->fresh())
         ->user_id->toBe($this->user->id)
