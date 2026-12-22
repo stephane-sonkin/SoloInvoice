@@ -47,5 +47,20 @@
                 {{ $value }}
             </div>
         @endsession
+
+        {{-- Error message (e.g. a refused deletion): same place as the success message, in red, and it stays longer. --}}
+        @session('error')
+            <div
+                x-data="{ show: true }"
+                x-init="setTimeout(() => show = false, 6000)"
+                x-show="show"
+                x-transition.opacity.duration.600ms
+                role="alert"
+                data-test="flash-error"
+                class="fixed bottom-4 right-4 max-w-[calc(100vw-2rem)] rounded-lg bg-danger px-4 py-3 text-danger-foreground shadow-lg"
+            >
+                {{ $value }}
+            </div>
+        @endsession
     </body>
 </html>

@@ -78,6 +78,11 @@ class ClientController extends Controller
     {
         Gate::authorize('workWith', $client);
 
+        // A client with projects cannot be deleted: its projects need it.
+        if ($client->projects()->exists()) {
+            return to_route('client.show', $client)->with('error', 'This client has projects and cannot be deleted.');
+        }
+
         $client->delete();
 
         return to_route('client.index')->with('success', 'Client deleted!');
