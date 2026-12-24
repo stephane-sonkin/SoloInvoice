@@ -6,6 +6,7 @@ use App\Http\Controllers\BusinessController;
 use App\Http\Controllers\ClientController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ProjectController;
+use App\Http\Controllers\ProjectStatusController;
 use App\Http\Controllers\RegisteredUserController;
 use App\Http\Controllers\SessionsController;
 use Illuminate\Support\Facades\Route;
@@ -34,6 +35,9 @@ Route::middleware('auth')->group(function (): void {
     Route::get('/projects', [ProjectController::class, 'index'])->name('project.index');
     Route::post('/projects', [ProjectController::class, 'store'])->name('project.store');
     Route::get('/projects/{project}', [ProjectController::class, 'show'])->name('project.show');
+    Route::patch('/projects/{project}', [ProjectController::class, 'update'])->name('project.update');
+    Route::delete('/projects/{project}', [ProjectController::class, 'destroy'])->name('project.destroy');
+    Route::patch('/projects/{project}/status', [ProjectStatusController::class, 'update'])->name('project.status.update');
     Route::post('/logout', [SessionsController::class, 'destroy'])->name('logout');
 });
 

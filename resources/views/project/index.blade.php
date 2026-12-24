@@ -21,7 +21,23 @@
             @endif
         </header>
 
-        <div class="mt-8">
+        {{-- Filters: nothing to filter as long as there is no project at all. --}}
+        @if ($statusCounts['all'] > 0)
+            <nav class="mt-8 flex flex-wrap gap-2" aria-label="Filter projects by status">
+                @foreach (['active' => 'Active', 'archived' => 'Archived', 'all' => 'All'] as $status => $label)
+                    <a
+                        href="{{ route('project.index', $status === 'active' ? [] : ['status' => $status]) }}"
+                        @class(['btn px-3 sm:px-5', 'btn-outlined' => $currentStatus !== $status])
+                        @if ($currentStatus === $status) aria-current="page" @endif
+                        data-test="project-filter-{{ $status }}"
+                    >
+                        {{ $label }} <span class="text-xs tabular-nums">{{ $statusCounts[$status] }}</span>
+                    </a>
+                @endforeach
+            </nav>
+        @endif
+
+        <div class="{{ $statusCounts['all'] > 0 ? 'mt-6' : 'mt-8' }}">
             @if ($clients->isEmpty())
                 <x-card class="py-12 text-center" data-test="project-no-client">
                     <x-heroicon-o-users class="mx-auto size-10 text-primary" aria-hidden="true" />
@@ -58,6 +74,18 @@
                         </x-card>
                     @endforeach
                 </div>
+            @elseif ($statusCounts['all'] > 0)
+                {{-- There are projects, but none in this filter ("All" is never empty here). --}}
+                <x-card class="py-12 text-center" data-test="project-filter-empty">
+                    <x-heroicon-o-folder class="mx-auto size-10 text-primary" aria-hidden="true" />
+                    @if ($currentStatus === 'archived')
+                        <h2 class="mt-4 text-lg font-semibold">No archived projects</h2>
+                        <p class="mx-auto mt-2 max-w-sm text-muted-foreground">Projects you archive will show up here.</p>
+                    @else
+                        <h2 class="mt-4 text-lg font-semibold">No active projects</h2>
+                        <p class="mx-auto mt-2 max-w-sm text-muted-foreground">All your projects are archived. Restore one or create a new one.</p>
+                    @endif
+                </x-card>
             @elseif ($clients->isNotEmpty())
                 <x-card class="py-12 text-center" data-test="project-empty">
                     <x-heroicon-o-folder class="mx-auto size-10 text-primary" aria-hidden="true" />

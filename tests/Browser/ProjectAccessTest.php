@@ -116,3 +116,86 @@ it('does not list the projects of another user to a logged in user', function ()
         ->assertDontSee('Owner Project')
         ->assertDontSee('Owner Client');
 });
+
+it('redirects a guest who updates, archives, restores or deletes a project to the login page and changes nothing', function (string $method, string $route, array $data, string $current): void {
+    $this->project->update(['status' => $current]);
+    $before = $this->project->fresh()->getAttributes();
+
+    if ($route === 'project.update') {
+        $data['client_id'] = (string) $this->client->id;
+    }
+
+    $this->call($method, route($route, $this->project), $data)
+        ->assertRedirect('/login')
+        ->assertSessionMissing('success');
+
+    expect(Project::count())->toBe(1)
+        ->and($this->project->fresh()->getAttributes())->toBe($before);
+})->with([
+    'update' => ['PATCH', 'project.update', ['name' => 'Guest Project'], 'active'],
+    'archive' => ['PATCH', 'project.status.update', ['status' => 'archived'], 'active'],
+    'restore' => ['PATCH', 'project.status.update', ['status' => 'active'], 'archived'],
+    'delete' => ['DELETE', 'project.destroy', [], 'active'],
+]);
+
+/**
+ * The data sent is valid (with a client of the intruder), so that only the ownership of the
+ * project can stop the request. Invalid data must give the same 404, not validation errors.
+ */
+it('gives a 404 to a user who updates, archives, restores or deletes the project of another user and changes nothing', function (string $method, string $route, array $data, string $current): void {
+    $this->project->update(['status' => $current]);
+    $before = $this->project->fresh()->getAttributes();
+
+    $intruder = User::factory()->create();
+    $intruderClient = Client::factory()->for($intruder)->create();
+
+    if (($data['name'] ?? '') !== '') {
+        $data['client_id'] = (string) $intruderClient->id;
+    }
+
+    $this->actingAs($intruder)
+        ->call($method, route($route, $this->project), $data)
+        ->assertNotFound()
+        ->assertSessionHasNoErrors()
+        ->assertSessionMissing('success')
+        ->assertDontSee('Owner Project')
+        ->assertDontSee('Owner secret description');
+
+    expect(Project::count())->toBe(1)
+        ->and($this->project->fresh()->getAttributes())->toBe($before)
+        ->and($intruder->projects()->count())->toBe(0);
+})->with([
+    'update with valid data' => ['PATCH', 'project.update', ['name' => 'Hijacked'], 'active'],
+    'update with invalid data' => ['PATCH', 'project.update', ['name' => ''], 'active'],
+    'archive' => ['PATCH', 'project.status.update', ['status' => 'archived'], 'active'],
+    'restore' => ['PATCH', 'project.status.update', ['status' => 'active'], 'archived'],
+    'unknown status' => ['PATCH', 'project.status.update', ['status' => 'deleted'], 'active'],
+    'delete' => ['DELETE', 'project.destroy', [], 'active'],
+]);
+
+it('only touches the project of the logged in user when two users have the same address', function (string $method, string $route, array $data): void {
+    $other = User::factory()->create();
+    $otherClient = Client::factory()->for($other)->create();
+    $otherProject = Project::factory()->for($other)->for($otherClient)->create(['name' => 'Owner Project']);
+
+    expect($otherProject->slug)->toBe($this->project->slug);
+
+    $ownerBefore = $this->project->fresh()->getAttributes();
+    $otherBefore = $otherProject->fresh()->getAttributes();
+
+    if ($route === 'project.update') {
+        $data['client_id'] = (string) $otherClient->id;
+    }
+
+    $this->actingAs($other)
+        ->call($method, route($route, $otherProject), $data)
+        ->assertSessionHasNoErrors()
+        ->assertSessionHas('success');
+
+    expect($this->project->fresh()->getAttributes())->toBe($ownerBefore)
+        ->and($otherProject->fresh()?->getAttributes())->not->toBe($otherBefore);
+})->with([
+    'update' => ['PATCH', 'project.update', ['name' => 'Renamed']],
+    'archive' => ['PATCH', 'project.status.update', ['status' => 'archived']],
+    'delete' => ['DELETE', 'project.destroy', []],
+]);

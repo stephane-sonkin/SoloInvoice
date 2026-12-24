@@ -53,7 +53,8 @@ it('shows the name, the client, the rate and the status on each card', function 
 
     $this->actingAs($this->user);
 
-    $page = visit('/projects')->assertCount('@project-card', 2);
+    // The archived project is not in the default list: show every project.
+    $page = visit('/projects?status=all')->assertCount('@project-card', 2);
 
     $cards = $page->script("Array.from(document.querySelectorAll('[data-test=\"project-card\"]')).map((card) => card.innerText.replace(/\\s+/g, ' ').trim())");
 

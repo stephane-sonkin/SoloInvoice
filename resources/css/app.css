@@ -3,6 +3,7 @@
 @import './components/btn.css' layer(components);
 @import './components/form.css' layer(components);
 @import './components/theme-toggle.css' layer(components);
+@import './components/feedback.css' layer(components);
 
 @plugin "@tailwindcss/typography";
 

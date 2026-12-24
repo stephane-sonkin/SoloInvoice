@@ -1,15 +1,31 @@
 @props(['project' => new App\Models\Project(), 'clients'])
 
-{{-- Form to create a project. It opens on its own if the server found errors. (Editing will be added later.) --}}
+{{-- One form to create and to edit a project. It opens on its own if the server found errors in its own fields
+    (an error on `status`, sent by the Archive / Restore buttons, does not open it). --}}
 @php
+    $isEdit = $project->exists;
+
     // Rates are stored in cents (8550) but typed in dollars (85.50). Empty stays empty.
     $defaultRate = auth()->user()->default_hourly_rate;
     $projectRate = $project->hourly_rate === null ? '' : number_format($project->hourly_rate / 100, 2, '.', '');
 @endphp
 
-<x-modal name="create-project" title="New project" :open="$errors->any()">
-    <form method="POST" action="{{ route('project.store') }}" class="space-y-4" data-test="project-form">
+<x-modal
+    :name="$isEdit ? 'edit-project' : 'create-project'"
+    :title="$isEdit ? 'Edit project' : 'New project'"
+    :open="$errors->hasAny(['client_id', 'name', 'description', 'hourly_rate'])"
+>
+    <form
+        method="POST"
+        action="{{ $isEdit ? route('project.update', $project) : route('project.store') }}"
+        class="space-y-4"
+        data-test="project-form"
+    >
         @csrf
+
+        @if ($isEdit)
+            @method('PATCH')
+        @endif
 
         <x-form.select
             label="Client"
@@ -46,7 +62,9 @@
 
         <div class="flex flex-col-reverse gap-3 pt-2 sm:flex-row sm:justify-end">
             <button type="button" class="btn btn-outlined" @click="$dispatch('close-modal')" data-test="project-cancel">Cancel</button>
-            <button type="submit" class="btn" data-test="project-submit">Create project</button>
+            <button type="submit" class="btn" data-test="project-submit">
+                {{ $isEdit ? 'Save changes' : 'Create project' }}
+            </button>
         </div>
     </form>
 </x-modal>

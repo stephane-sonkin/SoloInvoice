@@ -462,17 +462,19 @@ Les cas simples (comptes) restent dans le contrôleur, comme dans Idea.
 Le client d'un autre utilisateur donne une **404** (pas une 403) : un nom se devine, et une 403 révélerait que ce client existe.
 
 ### Phase 4 — Projets et suivi du temps (en cours)
-Étapes : 1. créer et voir des projets ✅ ; 2. modifier, archiver, supprimer un projet ; 3. noter son temps ; 4. corriger ou supprimer du temps.
+Étapes : 1. créer et voir des projets ✅ ; 2. modifier, archiver, supprimer un projet ✅ ; 3. noter son temps ; 4. corriger ou supprimer du temps.
 
 | Type | Fichiers |
 |---|---|
 | Modèles | `Project`, `TimeEntry` + migrations + factories ; enum `ProjectStatus` |
-| Contrôleurs / Actions | `ProjectController`, `TimeEntryController`, `CreateProject`, `UpdateProject`, `GenerateProjectSlug`, `LogTime`, `UpdateTimeEntry` |
+| Contrôleurs / Actions | `ProjectController`, `ProjectStatusController` (archiver / restaurer), `TimeEntryController`, `CreateProject`, `UpdateProject`, `GenerateProjectSlug`, `LogTime`, `UpdateTimeEntry` |
 | Validation / Droits | `ProjectRequest`, `TimeEntryRequest`, `ProjectPolicy`, `TimeEntryPolicy` |
 | Vues | `project/index`, `project/show` (avec la liste du temps), `components/project/modal-form`, `components/form/select`, `components/status-label` ; des **pages séparées** pour noter et corriger le temps (pas de fenêtre : une erreur dans un formulaire ouvrirait aussi celui du projet) |
 
 - L'adresse d'un projet vient de son nom (`/projects/website-redesign`), comme pour les clients ; le projet d'un autre utilisateur donne une **404**.
 - Un client qui a des projets ne peut pas être supprimé. Un projet qui contient du temps ne peut pas être supprimé : on l'archive.
+- La liste `/projects` montre les projets **actifs** par défaut ; les filtres `?status=archived` et `?status=all` montrent les autres. Un projet archivé reste visible, modifiable et supprimable, et on peut le restaurer.
+- La règle « un projet qui contient du temps ne peut pas être supprimé » se code à l'étape 3, avec la table du temps.
 - Pas de nouveau temps sur un projet archivé.
 
 ### Phase 5 — Factures et PDF

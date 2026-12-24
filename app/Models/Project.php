@@ -11,6 +11,7 @@ use Illuminate\Database\Eloquent\Attributes\RouteKey;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
 
 #[Fillable([
@@ -63,6 +64,27 @@ class Project extends Model
         return $this->where($field ?? $this->getRouteKeyName(), $value)
             ->where('user_id', Auth::id())
             ->first();
+    }
+
+    /**
+     * Count the given user's projects per status, plus an "all" total.
+     *
+     * @return Collection<string, int>
+     */
+    public static function statusCounts(User $user): Collection
+    {
+        $counts = $user->projects()
+            ->selectRaw('status, count(*) as count')
+            ->groupBy('status')
+            ->pluck('count', 'status')
+            ->map(fn (mixed $count): int => is_numeric($count) ? (int) $count : 0);
+
+        $statusCounts = collect(ProjectStatus::cases())
+            ->mapWithKeys(fn (ProjectStatus $status): array => [
+                $status->value => $counts->get($status->value, 0),
+            ]);
+
+        return $statusCounts->put('all', array_sum($statusCounts->all()));
     }
 
     /**
