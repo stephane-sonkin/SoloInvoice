@@ -8,6 +8,7 @@ use App\Actions\CreateProject;
 use App\Actions\UpdateProject;
 use App\Http\Requests\ProjectRequest;
 use App\Models\Project;
+use App\Models\TimeEntry;
 use App\Models\User;
 use App\ProjectStatus;
 use Illuminate\Container\Attributes\CurrentUser;
@@ -62,9 +63,13 @@ class ProjectController extends Controller
     {
         Gate::authorize('workWith', $project);
 
+        $timeEntries = $project->timeEntries()->orderByDesc('worked_on')->orderByDesc('id')->get();
+
         return view('project.show', [
             'project' => $project,
             'clients' => $user->clients()->orderBy('name')->get(),
+            'timeEntries' => $timeEntries,
+            'totalMinutes' => $timeEntries->sum(fn (TimeEntry $timeEntry): int => $timeEntry->minutes),
         ]);
     }
 
@@ -86,6 +91,11 @@ class ProjectController extends Controller
     public function destroy(Project $project): RedirectResponse
     {
         Gate::authorize('workWith', $project);
+
+        // A project with logged time cannot be deleted: the hours would be lost.
+        if ($project->timeEntries()->exists()) {
+            return to_route('project.show', $project)->with('error', 'This project has logged time and cannot be deleted. Archive it instead.');
+        }
 
         $project->delete();
 

@@ -1,4 +1,9 @@
 <x-layout :title="$project->name">
+    {{-- Time that has just been logged: its line and the total react. --}}
+    @php
+        $newTimeEntryId = session('newTimeEntryId');
+    @endphp
+
     <div class="mx-auto max-w-3xl px-6 py-8 sm:py-12">
         <a href="{{ route('project.index') }}" class="-ml-2 inline-flex min-h-11 items-center gap-x-2 rounded-lg px-2 text-sm font-medium text-muted-foreground hover:text-foreground focus-visible:outline-2 focus-visible:outline-primary" data-test="project-back">
             <x-heroicon-o-arrow-left class="size-4" aria-hidden="true" />
@@ -7,7 +12,7 @@
 
         <header class="mt-4 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
             {{-- After a successful change (edit, archive, restore), the project itself reacts, not only the message. --}}
-            <div @class(['min-w-0', 'success-pop' => session()->has('success')])>
+            <div @class(['min-w-0', 'success-pop' => session()->has('success') && $newTimeEntryId === null])>
                 <h1 class="break-words text-3xl font-bold tracking-tight">{{ $project->name }}</h1>
                 <x-status-label :status="$project->status" class="mt-2" data-test="project-status" />
             </div>
@@ -76,6 +81,46 @@
                 @endif
             </dl>
         </x-card>
+
+        <section class="mt-8" aria-labelledby="project-time-title" data-test="project-time">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                    <h2 id="project-time-title" class="text-xl font-bold">Time</h2>
+                    <p @class(['text-muted-foreground', 'success-pop' => $newTimeEntryId !== null]) data-test="project-time-total">
+                        Total: <span class="font-semibold text-foreground">{{ App\Models\TimeEntry::formatDuration($totalMinutes) }}</span>
+                    </p>
+                </div>
+
+                {{-- No new time on an archived project. --}}
+                @unless ($project->isArchived())
+                    <a href="{{ route('time-entry.create', $project) }}" class="btn" data-test="project-log-time">
+                        <x-heroicon-o-clock class="size-5" aria-hidden="true" />
+                        Log time
+                    </a>
+                @endunless
+            </div>
+
+            @if ($timeEntries->isEmpty())
+                <x-card class="mt-4 text-center" data-test="time-entry-empty">
+                    <p class="font-medium">No time logged yet</p>
+                    <p class="mt-1 text-sm text-muted-foreground">
+                        @if ($project->isArchived())
+                            This project is archived, so no new time can be added.
+                        @else
+                            The time you log on this project will show up here.
+                        @endif
+                    </p>
+                </x-card>
+            @else
+                <x-card class="mt-4 py-2">
+                    <ul class="divide-y divide-border">
+                        @foreach ($timeEntries as $timeEntry)
+                            <x-time-entry.item :time-entry="$timeEntry" @class(['row-new' => $timeEntry->id === $newTimeEntryId]) />
+                        @endforeach
+                    </ul>
+                </x-card>
+            @endif
+        </section>
 
         <x-project.modal-form :project="$project" :clients="$clients" />
 

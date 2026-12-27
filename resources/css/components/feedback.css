@@ -12,9 +12,33 @@
     }
 }
 
-/* Reduced motion: no movement, the new content and the message are enough. */
+/* A new line of a list slides into place, lit up for a moment. */
+.row-new {
+    animation: row-new 600ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes row-new {
+    0% {
+        opacity: 0;
+        transform: translateY(-10px);
+        background-color: var(--color-primary-soft);
+    }
+
+    60% {
+        opacity: 1;
+        transform: translateY(0);
+        background-color: var(--color-primary-soft);
+    }
+}
+
+/* Reduced motion: no movement; the new line simply stays lit. */
 @media (prefers-reduced-motion: reduce) {
-    .success-pop {
+    .success-pop,
+    .row-new {
         animation: none;
+    }
+
+    .row-new {
+        background-color: var(--color-primary-soft);
     }
 }

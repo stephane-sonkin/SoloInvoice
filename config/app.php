@@ -67,7 +67,8 @@ return [
     |
     */
 
-    'timezone' => 'UTC',
+    // Local time of New Brunswick: in UTC, "today" would already be tomorrow in the evening.
+    'timezone' => 'America/Moncton',
 
     /*
     |--------------------------------------------------------------------------

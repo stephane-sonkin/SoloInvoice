@@ -1,5 +1,11 @@
 @props(['label' => false, 'name', 'type' => 'text', 'value' => ''])
 
+{{-- The typed value survives a validation error (old). A forged request can send a list: it cannot be shown in a field. --}}
+@php
+    $currentValue = old($name, $value);
+    $currentValue = is_array($currentValue) ? '' : $currentValue;
+@endphp
+
 <div class="space-y-2">
     @if ($label)
         <label for="{{ $name }}" class="label">{{ $label }}</label>
@@ -11,7 +17,7 @@
             id="{{ $name }}"
             class="textarea"
             {{ $attributes }}
-        >{{ old($name, $value) }}</textarea>
+        >{{ $currentValue }}</textarea>
     @else
         {{-- A password is never shown again. --}}
         <input
@@ -19,7 +25,7 @@
             class="input"
             name="{{ $name }}"
             id="{{ $name }}"
-            @if ($type !== 'password') value="{{ old($name, $value) }}" @endif
+            @if ($type !== 'password') value="{{ $currentValue }}" @endif
             {{ $attributes }}
         >
     @endif

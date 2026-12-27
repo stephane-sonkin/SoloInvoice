@@ -9,6 +9,7 @@ use App\Http\Controllers\ProjectController;
 use App\Http\Controllers\ProjectStatusController;
 use App\Http\Controllers\RegisteredUserController;
 use App\Http\Controllers\SessionsController;
+use App\Http\Controllers\TimeEntryController;
 use Illuminate\Support\Facades\Route;
 
 Route::view('/', 'home')->name('home');
@@ -38,6 +39,8 @@ Route::middleware('auth')->group(function (): void {
     Route::patch('/projects/{project}', [ProjectController::class, 'update'])->name('project.update');
     Route::delete('/projects/{project}', [ProjectController::class, 'destroy'])->name('project.destroy');
     Route::patch('/projects/{project}/status', [ProjectStatusController::class, 'update'])->name('project.status.update');
+    Route::get('/projects/{project}/time/create', [TimeEntryController::class, 'create'])->name('time-entry.create');
+    Route::post('/projects/{project}/time', [TimeEntryController::class, 'store'])->name('time-entry.store');
     Route::post('/logout', [SessionsController::class, 'destroy'])->name('logout');
 });
 

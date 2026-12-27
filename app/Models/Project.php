@@ -11,9 +11,15 @@ use Illuminate\Database\Eloquent\Attributes\RouteKey;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
 
+/**
+ * Larastan cannot read the casts() method, so the enum type is declared here.
+ *
+ * @property ProjectStatus $status
+ */
 #[Fillable([
     'client_id',
     'name',
@@ -98,6 +104,11 @@ class Project extends Model
         return $this->hourly_rate ?? $this->user?->default_hourly_rate;
     }
 
+    public function isArchived(): bool
+    {
+        return $this->status === ProjectStatus::Archived;
+    }
+
     /**
      * @return BelongsTo<User, $this>
      */
@@ -112,5 +123,13 @@ class Project extends Model
     public function client(): BelongsTo
     {
         return $this->belongsTo(Client::class);
+    }
+
+    /**
+     * @return HasMany<TimeEntry, $this>
+     */
+    public function timeEntries(): HasMany
+    {
+        return $this->hasMany(TimeEntry::class);
     }
 }
