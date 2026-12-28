@@ -53,4 +53,17 @@ class ProjectRequest extends FormRequest
             'client_id.exists' => 'Please choose a valid client.',
         ];
     }
+
+    /**
+     * Prepare the data for validation.
+     */
+    protected function prepareForValidation(): void
+    {
+        // The browser counts a line break as 1 character but sends 2 (\r\n).
+        $description = $this->input('description');
+
+        if (is_string($description)) {
+            $this->merge(['description' => str_replace("\r\n", "\n", $description)]);
+        }
+    }
 }

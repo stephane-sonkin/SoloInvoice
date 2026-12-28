@@ -5,8 +5,10 @@ declare(strict_types=1);
 namespace App\Http\Controllers;
 
 use App\Actions\LogTime;
+use App\Actions\UpdateTimeEntry;
 use App\Http\Requests\TimeEntryRequest;
 use App\Models\Project;
+use App\Models\TimeEntry;
 use App\Models\User;
 use Illuminate\Container\Attributes\CurrentUser;
 use Illuminate\Http\RedirectResponse;
@@ -23,7 +25,7 @@ class TimeEntryController extends Controller
         Gate::authorize('workWith', $project);
 
         if ($project->isArchived()) {
-            return $this->refuseArchivedProject($project);
+            return $this->refuseArchivedProject($project, 'log time');
         }
 
         return view('time-entry.create', [
@@ -39,7 +41,7 @@ class TimeEntryController extends Controller
         Gate::authorize('workWith', $project);
 
         if ($project->isArchived()) {
-            return $this->refuseArchivedProject($project);
+            return $this->refuseArchivedProject($project, 'log time');
         }
 
         $timeEntry = $logTime->handle($request->validated(), $project, $user);
@@ -50,8 +52,66 @@ class TimeEntryController extends Controller
             ->with('newTimeEntryId', $timeEntry->id);
     }
 
-    private function refuseArchivedProject(Project $project): RedirectResponse
+    /**
+     * Show the form to correct a time entry.
+     */
+    public function edit(TimeEntry $timeEntry): View|RedirectResponse
     {
-        return to_route('project.show', $project)->with('error', 'This project is archived. Restore it to log time.');
+        Gate::authorize('workWith', $timeEntry);
+
+        $project = $timeEntry->project()->firstOrFail();
+
+        if ($project->isArchived()) {
+            return $this->refuseArchivedProject($project, 'change its time');
+        }
+
+        return view('time-entry.edit', [
+            'timeEntry' => $timeEntry,
+            'project' => $project,
+        ]);
+    }
+
+    /**
+     * Save the correction of a time entry.
+     */
+    public function update(TimeEntryRequest $request, TimeEntry $timeEntry, UpdateTimeEntry $updateTimeEntry): RedirectResponse
+    {
+        Gate::authorize('workWith', $timeEntry);
+
+        $project = $timeEntry->project()->firstOrFail();
+
+        if ($project->isArchived()) {
+            return $this->refuseArchivedProject($project, 'change its time');
+        }
+
+        $updateTimeEntry->handle($request->validated(), $timeEntry);
+
+        // The project page highlights the corrected line of the list.
+        return to_route('project.show', $project)
+            ->with('success', 'Time updated!')
+            ->with('newTimeEntryId', $timeEntry->id);
+    }
+
+    /**
+     * Delete a time entry.
+     */
+    public function destroy(TimeEntry $timeEntry): RedirectResponse
+    {
+        Gate::authorize('workWith', $timeEntry);
+
+        $project = $timeEntry->project()->firstOrFail();
+
+        if ($project->isArchived()) {
+            return $this->refuseArchivedProject($project, 'change its time');
+        }
+
+        $timeEntry->delete();
+
+        return to_route('project.show', $project)->with('success', 'Time deleted!');
+    }
+
+    private function refuseArchivedProject(Project $project, string $action): RedirectResponse
+    {
+        return to_route('project.show', $project)->with('error', "This project is archived. Restore it to {$action}.");
     }
 }

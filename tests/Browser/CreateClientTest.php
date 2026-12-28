@@ -195,3 +195,44 @@ it('rejects invalid data sent straight to the server and saves nothing', functio
 
     expect(Client::count())->toBe(0);
 })->with('invalid client data');
+
+// The browser counts a line break as 1 character but sends it as 2.
+it('saves an address and notes filled to the maximum with line breaks', function (): void {
+    $address = str_repeat('a', 250)."\n".str_repeat('b', 249);
+    $notes = str_repeat('c', 1000)."\n\n".str_repeat('d', 998);
+
+    $this->actingAs($this->user);
+
+    visit('/clients')
+        ->click('@client-new')
+        ->fill('name', 'Jane Doe')
+        ->fill('email', 'jane@example.com')
+        ->fill('address', $address)
+        ->fill('notes', $notes)
+        ->assertScript("document.getElementById('address').value.length === 500")
+        ->assertScript("document.getElementById('notes').value.length === 2000")
+        ->press('@client-submit')
+        ->assertSee('Client created!')
+        ->assertNoJavascriptErrors();
+
+    expect(Client::count())->toBe(1)
+        ->and(Client::firstOrFail())
+        ->address->toBe($address)
+        ->notes->toBe($notes);
+});
+
+it('refuses one character too many in a text with line breaks sent straight to the server', function (string $field, int $max): void {
+    $text = str_repeat('a', 10)."\r\n".str_repeat('b', $max - 10);
+
+    $this->actingAs($this->user)
+        ->from('/clients')
+        ->post(route('client.store'), [...CREATE_CLIENT_VALID, $field => $text])
+        ->assertRedirect('/clients')
+        ->assertSessionHasErrors([$field => "The {$field} field must not be greater than {$max} characters."])
+        ->assertSessionMissing('success');
+
+    expect(Client::count())->toBe(0);
+})->with([
+    'address' => ['address', 500],
+    'notes' => ['notes', 2000],
+]);

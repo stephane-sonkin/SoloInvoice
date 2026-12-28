@@ -1,4 +1,5 @@
 import Alpine from 'alpinejs';
+import './single-submit';
 import themeToggle from './theme-toggle';
 
 window.Alpine = Alpine;

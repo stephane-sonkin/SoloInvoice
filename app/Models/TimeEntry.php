@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Facades\Auth;
 
 #[Fillable([
     'project_id',
@@ -34,6 +35,39 @@ class TimeEntry extends Model
             'minutes' => 'integer',
             'billable' => 'boolean',
         ];
+    }
+
+    /**
+     * Find the entry for a URL, among the signed-in user's entries only.
+     *
+     * Someone else's entry gives a 404, like a project.
+     *
+     * @param  mixed  $value
+     * @param  string|null  $field
+     */
+    public function resolveRouteBinding($value, $field = null): ?Model
+    {
+        // MySQL compares '5abc' with an id as 5: only digits can designate an entry.
+        if (! is_string($value) || ! ctype_digit($value)) {
+            return null;
+        }
+
+        return $this->where($field ?? $this->getRouteKeyName(), $value)
+            ->where('user_id', Auth::id())
+            ->first();
+    }
+
+    /**
+     * The duration stored in minutes, from the hours and minutes of the form. An empty field counts as 0.
+     *
+     * @param  array<string, mixed>  $attributes
+     */
+    public static function minutesFromForm(array $attributes): int
+    {
+        $hours = $attributes['hours'] ?? 0;
+        $minutes = $attributes['minutes'] ?? 0;
+
+        return (is_numeric($hours) ? (int) $hours : 0) * 60 + (is_numeric($minutes) ? (int) $minutes : 0);
     }
 
     /**

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Requests;
 
 use App\Models\Project;
+use App\Models\TimeEntry;
 use Closure;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
@@ -112,7 +113,9 @@ class TimeEntryRequest extends FormRequest
 
     private function isForArchivedProject(): bool
     {
-        $project = $this->route('project');
+        // The project is in the address to log time, and behind the entry to correct it.
+        $timeEntry = $this->route('timeEntry');
+        $project = $timeEntry instanceof TimeEntry ? $timeEntry->project : $this->route('project');
 
         return $project instanceof Project && $project->isArchived();
     }

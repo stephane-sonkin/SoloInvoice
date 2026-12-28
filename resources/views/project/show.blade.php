@@ -115,7 +115,7 @@
                 <x-card class="mt-4 py-2">
                     <ul class="divide-y divide-border">
                         @foreach ($timeEntries as $timeEntry)
-                            <x-time-entry.item :time-entry="$timeEntry" @class(['row-new' => $timeEntry->id === $newTimeEntryId]) />
+                            <x-time-entry.item :time-entry="$timeEntry" :editable="! $project->isArchived()" @class(['row-new' => $timeEntry->id === $newTimeEntryId]) />
                         @endforeach
                     </ul>
                 </x-card>

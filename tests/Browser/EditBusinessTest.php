@@ -259,3 +259,39 @@ it('does not let a guest update a business profile', function (): void {
         ->default_hourly_rate->toBe(5000)
         ->default_payment_days->toBe(15);
 });
+
+// The browser counts a line break as 1 character but sends it as 2.
+it('saves an address filled to the maximum with line breaks', function (): void {
+    $address = str_repeat('a', 250)."\n".str_repeat('b', 249);
+
+    $this->actingAs($this->user);
+
+    visit('/business')
+        ->fill('address', $address)
+        ->assertScript("document.getElementById('address').value.length === 500")
+        ->press('@business-submit')
+        ->assertSee('Your business profile has been updated.')
+        ->assertNoJavascriptErrors();
+
+    expect($this->user->fresh()->address)->toBe($address);
+});
+
+it('refuses one character too many in an address with a line break sent straight to the server', function (): void {
+    $address = str_repeat('a', 250)."\r\n".str_repeat('b', 250);
+
+    $this->actingAs($this->user)
+        ->from('/business')
+        ->patch(route('business.update'), [
+            'business_name' => 'New Studio',
+            'default_payment_days' => '45',
+            'address' => $address,
+        ])
+        ->assertRedirect('/business')
+        ->assertSessionHasErrors(['address' => 'The address field must not be greater than 500 characters.'])
+        ->assertSessionMissing('success');
+
+    expect($this->user->fresh())
+        ->business_name->toBe('Old Studio')
+        ->address->toBe('1 Old Street')
+        ->default_payment_days->toBe(15);
+});

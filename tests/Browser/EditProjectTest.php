@@ -492,3 +492,28 @@ it('shows HTML saved through the edit form as plain text on the page, in the for
         ->assertScript('window.hacked === undefined')
         ->assertNoJavascriptErrors();
 });
+
+// The browser counts a line break as 1 character but sends it as 2.
+it('saves again a description at the maximum with line breaks, and refuses one character more', function (): void {
+    $description = str_repeat('a', 1000)."\n\n".str_repeat('b', 998);
+
+    $this->project->update(['description' => $description]);
+
+    $this->actingAs($this->user);
+
+    visit(route('project.show', $this->project))
+        ->click('@project-edit')
+        ->press('@project-submit')
+        ->assertSee('Project updated!')
+        ->assertNoJavascriptErrors();
+
+    $project = $this->project->fresh();
+
+    expect($project->description)->toBe($description);
+
+    $this->patch(route('project.update', $project), editProjectData($this->client, [
+        'description' => str_replace("\n", "\r\n", $description).'x',
+    ]))->assertSessionHasErrors(['description' => 'The description field must not be greater than 2000 characters.']);
+
+    expect($project->fresh()->getAttributes())->toBe($project->getAttributes());
+});

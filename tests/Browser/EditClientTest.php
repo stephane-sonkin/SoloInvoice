@@ -205,3 +205,33 @@ it('shows HTML in the name and the notes as plain text, also in the edit form', 
         ->assertScript('window.hacked === undefined')
         ->assertNoJavascriptErrors();
 });
+
+// The browser counts a line break as 1 character but sends it as 2.
+it('saves again an address and notes at the maximum with line breaks, and refuses one character more', function (): void {
+    $address = str_repeat('a', 250)."\n".str_repeat('b', 249);
+    $notes = str_repeat('c', 1000)."\n\n".str_repeat('d', 998);
+
+    $this->client->update(['address' => $address, 'notes' => $notes]);
+
+    $this->actingAs($this->user);
+
+    visit(route('client.show', $this->client))
+        ->click('@client-edit')
+        ->press('@client-submit')
+        ->assertSee('Client updated!')
+        ->assertNoJavascriptErrors();
+
+    $client = $this->client->fresh();
+
+    expect($client)
+        ->address->toBe($address)
+        ->notes->toBe($notes);
+
+    $this->patch(route('client.update', $client), [...EDIT_CLIENT_NEW_VALUES, 'address' => str_replace("\n", "\r\n", $address).'x'])
+        ->assertSessionHasErrors(['address' => 'The address field must not be greater than 500 characters.']);
+
+    $this->patch(route('client.update', $client), [...EDIT_CLIENT_NEW_VALUES, 'notes' => str_replace("\n", "\r\n", $notes).'x'])
+        ->assertSessionHasErrors(['notes' => 'The notes field must not be greater than 2000 characters.']);
+
+    expect($client->fresh()->getAttributes())->toBe($client->getAttributes());
+});

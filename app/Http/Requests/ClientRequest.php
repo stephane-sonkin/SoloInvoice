@@ -33,4 +33,19 @@ class ClientRequest extends FormRequest
             'notes' => ['nullable', 'string', 'max:2000'],
         ];
     }
+
+    /**
+     * Prepare the data for validation.
+     */
+    protected function prepareForValidation(): void
+    {
+        // The browser counts a line break as 1 character but sends 2 (\r\n).
+        foreach (['address', 'notes'] as $field) {
+            $value = $this->input($field);
+
+            if (is_string($value)) {
+                $this->merge([$field => str_replace("\r\n", "\n", $value)]);
+            }
+        }
+    }
 }

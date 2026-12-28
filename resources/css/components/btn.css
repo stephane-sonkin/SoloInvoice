@@ -17,7 +17,7 @@ button {
     line-height: 1.25;
     min-height: calc(var(--spacing) * 11);
     cursor: pointer;
-    transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease, transform 150ms ease;
+    transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease, transform 150ms ease, opacity 150ms ease;
 }
 
 .btn:hover {
@@ -92,6 +92,12 @@ button {
     background: var(--color-primary-soft);
     border-color: transparent;
     color: var(--color-foreground);
+}
+
+/* The form of this button is being sent (see single-submit.js): same size, visibly paused. */
+.btn[aria-disabled='true'] {
+    opacity: 0.6;
+    cursor: progress;
 }
 
 @media (prefers-reduced-motion: reduce) {

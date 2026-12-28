@@ -376,3 +376,36 @@ it('shows HTML typed in the name and the description as plain text and stores it
         ->name->toBe('<b>Bold</b> Project')
         ->description->toBe('<script>window.hacked = 1</script>');
 });
+
+// The browser counts a line break as 1 character but sends it as 2.
+it('saves a description filled to the maximum with line breaks', function (): void {
+    $description = str_repeat('a', 1000)."\n\n".str_repeat('b', 998);
+
+    $this->actingAs($this->user);
+
+    visit('/projects')
+        ->click('@project-new')
+        ->select('client_id', (string) $this->client->id)
+        ->fill('name', 'Website Redesign')
+        ->fill('description', $description)
+        ->assertScript("document.getElementById('description').value.length === 2000")
+        ->press('@project-submit')
+        ->assertSee('Project created!')
+        ->assertNoJavascriptErrors();
+
+    expect(Project::count())->toBe(1)
+        ->and(Project::firstOrFail()->description)->toBe($description);
+});
+
+it('refuses one character too many in a description with a line break sent straight to the server', function (): void {
+    $description = str_repeat('a', 1000)."\r\n".str_repeat('b', 1000);
+
+    $this->actingAs($this->user)
+        ->from('/projects')
+        ->post(route('project.store'), validProjectData($this->client, ['description' => $description]))
+        ->assertRedirect('/projects')
+        ->assertSessionHasErrors(['description' => 'The description field must not be greater than 2000 characters.'])
+        ->assertSessionMissing('success');
+
+    expect(Project::count())->toBe(0);
+});

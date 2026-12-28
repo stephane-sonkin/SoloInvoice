@@ -41,6 +41,9 @@ Route::middleware('auth')->group(function (): void {
     Route::patch('/projects/{project}/status', [ProjectStatusController::class, 'update'])->name('project.status.update');
     Route::get('/projects/{project}/time/create', [TimeEntryController::class, 'create'])->name('time-entry.create');
     Route::post('/projects/{project}/time', [TimeEntryController::class, 'store'])->name('time-entry.store');
+    Route::get('/time-entries/{timeEntry}/edit', [TimeEntryController::class, 'edit'])->name('time-entry.edit');
+    Route::patch('/time-entries/{timeEntry}', [TimeEntryController::class, 'update'])->name('time-entry.update');
+    Route::delete('/time-entries/{timeEntry}', [TimeEntryController::class, 'destroy'])->name('time-entry.destroy');
     Route::post('/logout', [SessionsController::class, 'destroy'])->name('logout');
 });
 

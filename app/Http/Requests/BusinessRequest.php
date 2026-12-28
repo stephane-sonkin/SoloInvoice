@@ -34,4 +34,17 @@ class BusinessRequest extends FormRequest
             'default_payment_days' => ['required', 'integer', 'min:0', 'max:365'],
         ];
     }
+
+    /**
+     * Prepare the data for validation.
+     */
+    protected function prepareForValidation(): void
+    {
+        // The browser counts a line break as 1 character but sends 2 (\r\n).
+        $address = $this->input('address');
+
+        if (is_string($address)) {
+            $this->merge(['address' => str_replace("\r\n", "\n", $address)]);
+        }
+    }
 }

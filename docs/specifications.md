@@ -462,20 +462,22 @@ Les cas simples (comptes) restent dans le contrôleur, comme dans Idea.
 
 Le client d'un autre utilisateur donne une **404** (pas une 403) : un nom se devine, et une 403 révélerait que ce client existe.
 
-### Phase 4 — Projets et suivi du temps (en cours)
-Étapes : 1. créer et voir des projets ✅ ; 2. modifier, archiver, supprimer un projet ✅ ; 3. noter son temps ✅ ; 4. corriger ou supprimer du temps.
+### Phase 4 — Projets et suivi du temps ✅ (faite)
+Étapes : 1. créer et voir des projets ✅ ; 2. modifier, archiver, supprimer un projet ✅ ; 3. noter son temps ✅ ; 4. corriger ou supprimer du temps ✅.
 
 | Type | Fichiers |
 |---|---|
 | Modèles | `Project`, `TimeEntry` + migrations + factories ; enum `ProjectStatus` |
 | Contrôleurs / Actions | `ProjectController`, `ProjectStatusController` (archiver / restaurer), `TimeEntryController`, `CreateProject`, `UpdateProject`, `GenerateProjectSlug`, `LogTime`, `UpdateTimeEntry` |
 | Validation / Droits | `ProjectRequest`, `TimeEntryRequest`, `ProjectPolicy`, `TimeEntryPolicy` |
-| Vues | `project/index`, `project/show` (avec la liste du temps), `components/project/modal-form`, `components/form/select`, `components/form/checkbox`, `components/status-label`, `time-entry/create`, `components/time-entry/item` ; des **pages séparées** pour noter et corriger le temps (pas de fenêtre : une erreur dans un formulaire ouvrirait aussi celui du projet) |
+| Vues | `project/index`, `project/show` (avec la liste du temps), `components/project/modal-form`, `components/form/select`, `components/form/checkbox`, `components/status-label`, `time-entry/create`, `time-entry/edit`, `components/time-entry/form`, `components/time-entry/item` ; des **pages séparées** pour noter et corriger le temps (pas de fenêtre : une erreur dans un formulaire ouvrirait aussi celui du projet) |
 
 - L'adresse d'un projet vient de son nom (`/projects/website-redesign`), comme pour les clients ; le projet d'un autre utilisateur donne une **404**.
 - Un client qui a des projets ne peut pas être supprimé. Un projet qui contient du temps ne peut pas être supprimé : on l'archive.
 - La liste `/projects` montre les projets **actifs** par défaut ; les filtres `?status=archived` et `?status=all` montrent les autres. Un projet archivé reste visible, modifiable et supprimable, et on peut le restaurer.
-- Pas de nouveau temps sur un projet archivé.
+- Pas de nouveau temps sur un projet archivé, et son temps ne peut être ni corrigé ni supprimé : il faut d'abord restaurer le projet.
+- Une entrée de temps se corrige à `/time-entries/{id}/edit` ; elle ne change jamais de projet (la supprimer et la noter sur le bon projet).
+- Tous les formulaires du site sont protégés contre le double envoi (double clic), par un petit module JavaScript.
 - La colonne `invoice_line_id` de `time_entries` s'ajoute en phase 5, avec la table des lignes de facture.
 - L'application utilise le fuseau `America/Moncton`, pour que « aujourd'hui » soit juste le soir. Un fuseau par utilisateur pourra venir plus tard.
 
