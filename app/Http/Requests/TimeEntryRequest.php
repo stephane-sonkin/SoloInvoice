@@ -28,9 +28,9 @@ class TimeEntryRequest extends FormRequest
      */
     public function rules(): array
     {
-        // Nothing to check on an archived project: the controller refuses it with its own message,
-        // which must win over the field errors.
-        if ($this->isForArchivedProject()) {
+        // Nothing to check on invoiced time or on an archived project: the controller refuses it
+        // with its own message, which must win over the field errors.
+        if ($this->isRefusedByController()) {
             return [];
         }
 
@@ -52,7 +52,7 @@ class TimeEntryRequest extends FormRequest
     {
         return [
             function (Validator $validator): void {
-                if ($this->isForArchivedProject() || $validator->errors()->hasAny(['hours', 'minutes'])) {
+                if ($this->isRefusedByController() || $validator->errors()->hasAny(['hours', 'minutes'])) {
                     return;
                 }
 
@@ -111,10 +111,15 @@ class TimeEntryRequest extends FormRequest
         }
     }
 
-    private function isForArchivedProject(): bool
+    private function isRefusedByController(): bool
     {
         // The project is in the address to log time, and behind the entry to correct it.
         $timeEntry = $this->route('timeEntry');
+
+        if ($timeEntry instanceof TimeEntry && $timeEntry->isInvoiced()) {
+            return true;
+        }
+
         $project = $timeEntry instanceof TimeEntry ? $timeEntry->project : $this->route('project');
 
         return $project instanceof Project && $project->isArchived();

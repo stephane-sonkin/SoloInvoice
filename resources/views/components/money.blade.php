@@ -1,0 +1,1 @@
+@props(['cents']){{-- The one place of the views that formats an amount: 187500 cents give "$1,875.00". No final line break, so no space is added after the amount. --}}${{ number_format($cents / 100, 2) }}

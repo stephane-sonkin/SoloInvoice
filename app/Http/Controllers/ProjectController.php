@@ -63,7 +63,8 @@ class ProjectController extends Controller
     {
         Gate::authorize('workWith', $project);
 
-        $timeEntries = $project->timeEntries()->orderByDesc('worked_on')->orderByDesc('id')->get();
+        // The invoice of each entry is loaded at once: the list shows which time is invoiced.
+        $timeEntries = $project->timeEntries()->with('invoiceLine.invoice')->orderByDesc('worked_on')->orderByDesc('id')->get();
 
         return view('project.show', [
             'project' => $project,

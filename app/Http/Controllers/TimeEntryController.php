@@ -61,6 +61,10 @@ class TimeEntryController extends Controller
 
         $project = $timeEntry->project()->firstOrFail();
 
+        if ($timeEntry->isInvoiced()) {
+            return $this->refuseInvoicedTime($project);
+        }
+
         if ($project->isArchived()) {
             return $this->refuseArchivedProject($project, 'change its time');
         }
@@ -79,6 +83,10 @@ class TimeEntryController extends Controller
         Gate::authorize('workWith', $timeEntry);
 
         $project = $timeEntry->project()->firstOrFail();
+
+        if ($timeEntry->isInvoiced()) {
+            return $this->refuseInvoicedTime($project);
+        }
 
         if ($project->isArchived()) {
             return $this->refuseArchivedProject($project, 'change its time');
@@ -101,6 +109,10 @@ class TimeEntryController extends Controller
 
         $project = $timeEntry->project()->firstOrFail();
 
+        if ($timeEntry->isInvoiced()) {
+            return $this->refuseInvoicedTime($project);
+        }
+
         if ($project->isArchived()) {
             return $this->refuseArchivedProject($project, 'change its time');
         }
@@ -108,6 +120,11 @@ class TimeEntryController extends Controller
         $timeEntry->delete();
 
         return to_route('project.show', $project)->with('success', 'Time deleted!');
+    }
+
+    private function refuseInvoicedTime(Project $project): RedirectResponse
+    {
+        return to_route('project.show', $project)->with('error', 'This time is on an invoice and cannot be changed.');
     }
 
     private function refuseArchivedProject(Project $project, string $action): RedirectResponse

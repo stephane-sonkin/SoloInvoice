@@ -1,8 +1,9 @@
 @props(['label' => false, 'name', 'options' => [], 'value' => '', 'placeholder' => false])
 
-{{-- A drop-down list. `options` is an array of id => text. The chosen value survives a validation error (old). --}}
+{{-- A drop-down list. `options` is an array of id => text. The chosen value survives a validation error (old). A forged request can send a list: nothing is selected then. --}}
 @php
-    $selected = (string) old($name, $value);
+    $selected = old($name, $value);
+    $selected = is_array($selected) ? '' : (string) $selected;
 @endphp
 
 <div class="space-y-2">

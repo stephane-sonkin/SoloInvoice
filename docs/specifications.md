@@ -129,7 +129,7 @@ Informations qui apparaissent sur chaque facture :
 
 Le **logo** et le **préfixe de numérotation** (par défaut l'année : `2026-001`) arrivent en phase 5, avec les factures.
 
-> **Taxe et province du client.** Au Canada, le taux dépend en général de la province du client, pas seulement de celle du freelance. Pour rester simple, la version 1 applique seulement le taux du Nouveau-Brunswick. À décider avant la phase 5.
+> **Taxe : Nouveau-Brunswick seulement (décidé le 2026-12-29).** La version 1 est prévue pour un freelance et des clients du Nouveau-Brunswick : une seule taxe, la TVH (HST) de 15 %. Au Canada, le taux dépend en général de la province du client : une facture pour un client d'une autre province n'aurait donc pas le bon taux. Les autres provinces pourront s'ajouter plus tard.
 
 ### 4.3 Clients, projets, temps
 
@@ -148,7 +148,7 @@ flowchart LR
 ### 4.4 Créer une facture
 
 1. Le freelance choisit un **client**.
-2. SoloInvoice propose les **entrées de temps non facturées** des projets de ce client ; il coche celles à facturer. Chaque entrée devient une ligne : *description — quantité (heures) × taux = montant*.
+2. SoloInvoice propose les **entrées de temps non facturées** des projets de ce client ; il coche celles à facturer. Chaque entrée devient une ligne : *description — quantité (heures) × taux = montant*. La quantité est arrondie à 2 décimales **avant** le calcul (50 min → 0,83 h × 75 $ = 62,25 $), pour que le client puisse refaire le calcul.
 3. Il peut ajouter des **lignes libres** (ex. « Achat d'un nom de domaine — 1 × 25,00 $ »).
 4. SoloInvoice calcule : **sous-total**, **TVH**, **total**.
 5. Dates : date d'émission (aujourd'hui) et **date d'échéance** (émission + délai par défaut, modifiable).
@@ -344,19 +344,21 @@ erDiagram
         bigint client_id FK
         string number "2026-001, unique par user"
         string status "draft, sent, paid, cancelled"
-        uuid public_token UK "lien secret"
+        uuid public_token UK "lien secret, phase 6"
         date issued_on
         date due_on
         int subtotal "en cents"
+        int tax_rate "en %, 15 ou 0, recopié à la création"
         int tax "TVH, en cents"
         int total "en cents"
         text notes
-        datetime sent_at
-        datetime paid_at
+        datetime sent_at "phase 6"
+        datetime paid_at "phase 7"
     }
     invoice_lines {
         bigint id PK
         bigint invoice_id FK
+        date worked_on "date du travail, recopiée ; null = ligne libre"
         string description
         decimal quantity "heures ou unités"
         int unit_price "en cents"
@@ -482,22 +484,37 @@ Le client d'un autre utilisateur donne une **404** (pas une 403) : un nom se dev
 - L'application utilise le fuseau `America/Moncton`, pour que « aujourd'hui » soit juste le soir. Un fuseau par utilisateur pourra venir plus tard.
 
 ### Phase 5 — Factures et PDF
+Étapes : 1. créer une facture à partir du temps, la voir et voir la liste ; 2. lignes libres, modifier et supprimer un brouillon ; 3. PDF ; 4. logo et préfixe de numérotation.
+
 | Type | Fichiers |
 |---|---|
 | Migration | `logo_path` et `invoice_prefix` sur `users` ; `invoice_line_id` sur `time_entries` |
 | Modèles | `Invoice`, `InvoiceLine` + migrations + factories ; enum `InvoiceStatus` |
-| Actions | `CreateInvoice`, `UpdateInvoice`, `CalculateInvoiceTotals`, `NextInvoiceNumber`, `CancelInvoice` |
+| Actions | `CreateInvoice`, `UpdateInvoice`, `CalculateInvoiceTotals`, `NextInvoiceNumber` |
 | Contrôleurs | `InvoiceController`, `InvoicePdfController` |
 | Validation / Droits | `StoreInvoiceRequest`, `UpdateInvoiceRequest`, `InvoicePolicy` |
-| Vues | `invoice/index`, `invoice/create`, `invoice/show`, `pdf/invoice` (gabarit du PDF), `components/status-label` |
+| Vues | `invoice/index`, `invoice/create`, `invoice/edit`, `invoice/show`, `pdf/invoice` (gabarit du PDF), `components/status-label` |
+
+- Le taux de taxe, le taux horaire et les montants sont recopiés dans la facture : un changement de tarif ne modifie pas une ancienne facture.
+- Une entrée de temps facturée ne peut être ni modifiée, ni supprimée, ni facturée deux fois. Supprimer le brouillon la rend de nouveau facturable.
+- Le temps non facturé d'un projet archivé reste facturable.
+- Les heures d'un projet sans taux horaire (ni sur le projet, ni dans le profil) sont affichées, mais ne peuvent pas être cochées.
+- Sans nom d'entreprise, il faut d'abord compléter le profil d'entreprise.
+- L'annulation arrive en phase 6 : on n'annule qu'une facture envoyée. Un brouillon se supprime.
 
 ### Phase 6 — Envoi par courriel (file d'attente)
 | Type | Fichiers |
 |---|---|
-| Action | `SendInvoice` |
+| Actions | `SendInvoice`, `CancelInvoice` |
 | Mail | `InvoiceMail` (avec le PDF en pièce jointe) + vue `mail/invoice` |
 | Contrôleur | `SendInvoiceController` |
 | Config | `QUEUE_CONNECTION=database` (déjà en place), worker de file d'attente |
+
+### Mise en ligne — après la phase 6
+SoloInvoice est d'abord un **projet de portfolio**. On le met en ligne dès que le parcours principal est complet (du client à la facture envoyée) ; les phases suivantes s'ajoutent ensuite.
+- **Page d'accueil** : annoncer que l'application est faite pour les freelances du Nouveau-Brunswick (« Built for freelancers in New Brunswick »). Les inscriptions ne sont pas bloquées pour les autres.
+- **Compte de démonstration** déjà rempli (clients, projets, heures, factures), pour découvrir l'application sans s'inscrire.
+- L'hébergement et l'accès au compte de démonstration restent à décider à ce moment-là.
 
 ### Phase 7 — Paiement en ligne (Stripe Connect)
 | Type | Fichiers |
@@ -530,7 +547,7 @@ Chaque notion nouvelle est expliquée et validée avant d'être codée.
 | 1 | Rien de nouveau : mêmes notions que dans Idea |
 | 2 | Ajouter des colonnes à une table existante, argent en cents |
 | 3–4 | Relations en cascade (client → projets → temps), enums de statut, calculs de durée |
-| 5 | Numérotation unique, transactions, **génération de PDF** |
+| 5 | Numérotation unique (`lockForUpdate`), quantités à virgule (`decimal`), **génération de PDF** |
 | 6 | **Mails** (Mailable), **files d'attente** et jobs, worker |
 | 7 | **Stripe** : Checkout, **Connect**, **webhooks** et vérification de signature, URL avec jeton secret |
 | 8 | **Planificateur** (scheduler), commandes artisan |
@@ -542,7 +559,7 @@ Chaque notion nouvelle est expliquée et validée avant d'être codée.
 ## 10. Hors du périmètre (pour l'instant)
 
 - Plusieurs devises (tout est en **$ CA**).
-- Plusieurs taux de taxe selon la province du client.
+- Clients hors du Nouveau-Brunswick : autres taux de taxe selon la province (TPS, TVH, TVQ, TVP).
 - Paiements partiels, acomptes, factures récurrentes, notes de crédit.
 - Plusieurs utilisateurs par entreprise.
 - Application mobile.

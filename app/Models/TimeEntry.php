@@ -17,6 +17,7 @@ use Illuminate\Support\Facades\Auth;
     'minutes',
     'description',
     'billable',
+    'invoice_line_id',
 ])]
 class TimeEntry extends Model
 {
@@ -90,6 +91,38 @@ class TimeEntry extends Model
     }
 
     /**
+     * The quantity billed on an invoice, in hours with 2 decimals: 50 min gives "0.83".
+     */
+    public function billedQuantity(): string
+    {
+        $hundredths = $this->billedHundredths();
+
+        return sprintf('%d.%02d', intdiv($hundredths, 100), $hundredths % 100);
+    }
+
+    /**
+     * The amount billed on an invoice, in cents. null when there is no hourly rate.
+     *
+     * It is computed from the rounded quantity (0.83 h x $75.00 = $62.25), so the client can redo the sum.
+     */
+    public function billedAmount(): ?int
+    {
+        $rate = $this->project?->effectiveHourlyRate();
+
+        if ($rate === null) {
+            return null;
+        }
+
+        // Whole numbers only: adding 50 rounds to the nearest cent.
+        return intdiv($this->billedHundredths() * $rate + 50, 100);
+    }
+
+    public function isInvoiced(): bool
+    {
+        return $this->invoice_line_id !== null;
+    }
+
+    /**
      * @return BelongsTo<User, $this>
      */
     public function user(): BelongsTo
@@ -103,5 +136,22 @@ class TimeEntry extends Model
     public function project(): BelongsTo
     {
         return $this->belongsTo(Project::class);
+    }
+
+    /**
+     * @return BelongsTo<InvoiceLine, $this>
+     */
+    public function invoiceLine(): BelongsTo
+    {
+        return $this->belongsTo(InvoiceLine::class);
+    }
+
+    /**
+     * The duration in hundredths of an hour, rounded to the nearest one: 50 min gives 83.
+     */
+    private function billedHundredths(): int
+    {
+        // Whole numbers only (no float): adding 30 before dividing by 60 rounds to the nearest.
+        return intdiv($this->minutes * 100 + 30, 60);
     }
 }

@@ -83,6 +83,11 @@ class ClientController extends Controller
             return to_route('client.show', $client)->with('error', 'This client has projects and cannot be deleted.');
         }
 
+        // The invoices are kept for the accounting, even when the client has no project left.
+        if ($client->invoices()->exists()) {
+            return to_route('client.show', $client)->with('error', 'This client has invoices and cannot be deleted.');
+        }
+
         $client->delete();
 
         return to_route('client.index')->with('success', 'Client deleted!');

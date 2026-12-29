@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use App\Http\Controllers\BusinessController;
 use App\Http\Controllers\ClientController;
+use App\Http\Controllers\InvoiceController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ProjectController;
 use App\Http\Controllers\ProjectStatusController;
@@ -44,6 +45,10 @@ Route::middleware('auth')->group(function (): void {
     Route::get('/time-entries/{timeEntry}/edit', [TimeEntryController::class, 'edit'])->name('time-entry.edit');
     Route::patch('/time-entries/{timeEntry}', [TimeEntryController::class, 'update'])->name('time-entry.update');
     Route::delete('/time-entries/{timeEntry}', [TimeEntryController::class, 'destroy'])->name('time-entry.destroy');
+    Route::get('/invoices', [InvoiceController::class, 'index'])->name('invoice.index');
+    Route::get('/invoices/create', [InvoiceController::class, 'create'])->name('invoice.create');
+    Route::post('/invoices', [InvoiceController::class, 'store'])->name('invoice.store');
+    Route::get('/invoices/{invoice}', [InvoiceController::class, 'show'])->name('invoice.show');
     Route::post('/logout', [SessionsController::class, 'destroy'])->name('logout');
 });
 

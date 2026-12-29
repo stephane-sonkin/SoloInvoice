@@ -94,6 +94,13 @@ button {
     color: var(--color-foreground);
 }
 
+/* Navigation bar of a signed-in user: tighter buttons until there is room for all of them (1280 px). */
+@media (width < 80rem) {
+    .nav-actions .btn {
+        padding-inline: calc(var(--spacing) * 3);
+    }
+}
+
 /* The form of this button is being sent (see single-submit.js): same size, visibly paused. */
 .btn[aria-disabled='true'] {
     opacity: 0.6;

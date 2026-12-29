@@ -27,6 +27,8 @@
     --color-danger: oklch(0.5 0.19 27);
     --color-danger-foreground: oklch(1 0 0);
     --color-danger-soft: oklch(0.97 0.02 27);
+    --color-info: oklch(0.47 0.13 250);
+    --color-info-soft: oklch(0.97 0.02 250);
 }
 
 /*
@@ -52,6 +54,8 @@
         --color-danger: oklch(0.76 0.14 25);
         --color-danger-foreground: oklch(0.18 0.03 25);
         --color-danger-soft: oklch(0.27 0.05 25);
+        --color-info: oklch(0.77 0.11 250);
+        --color-info-soft: oklch(0.27 0.05 250);
     }
 }
 

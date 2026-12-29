@@ -15,7 +15,7 @@
         </div>
 
         {{-- Large screen --}}
-        <div class="hidden items-center gap-x-2 whitespace-nowrap lg:flex lg:gap-x-3">
+        <div @class(['hidden items-center gap-x-2 whitespace-nowrap lg:flex xl:gap-x-3', 'nav-actions' => auth()->check(), 'lg:gap-x-3' => auth()->guest()])>
             <x-theme-toggle data-test="theme-toggle" />
 
             @guest
@@ -28,6 +28,7 @@
                 <x-layout.nav-link route="dashboard" data-test="nav-dashboard">Dashboard</x-layout.nav-link>
                 <x-layout.nav-link route="client.index" :active="request()->routeIs('client.*')" data-test="nav-clients">Clients</x-layout.nav-link>
                 <x-layout.nav-link route="project.index" :active="request()->routeIs('project.*')" data-test="nav-projects">Projects</x-layout.nav-link>
+                <x-layout.nav-link route="invoice.index" :active="request()->routeIs('invoice.*')" data-test="nav-invoices">Invoices</x-layout.nav-link>
                 <x-layout.nav-link route="business.edit" data-test="nav-business">My business</x-layout.nav-link>
                 <x-layout.nav-link route="profile.edit" data-test="nav-profile">My profile</x-layout.nav-link>
 
@@ -71,6 +72,7 @@
                 <x-layout.nav-link route="dashboard" data-test="nav-dashboard-mobile">Dashboard</x-layout.nav-link>
                 <x-layout.nav-link route="client.index" :active="request()->routeIs('client.*')" data-test="nav-clients-mobile">Clients</x-layout.nav-link>
                 <x-layout.nav-link route="project.index" :active="request()->routeIs('project.*')" data-test="nav-projects-mobile">Projects</x-layout.nav-link>
+                <x-layout.nav-link route="invoice.index" :active="request()->routeIs('invoice.*')" data-test="nav-invoices-mobile">Invoices</x-layout.nav-link>
                 <x-layout.nav-link route="business.edit" data-test="nav-business-mobile">My business</x-layout.nav-link>
                 <x-layout.nav-link route="profile.edit" data-test="nav-profile-mobile">My profile</x-layout.nav-link>
 

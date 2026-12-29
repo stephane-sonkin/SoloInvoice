@@ -8,7 +8,12 @@
         <header class="mt-4 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
             <h1 class="min-w-0 break-words text-3xl font-bold tracking-tight">{{ $client->name }}</h1>
 
-            <div x-data class="flex shrink-0 gap-x-3">
+            <div x-data class="flex shrink-0 flex-wrap gap-3">
+                <a href="{{ route('invoice.create', ['client' => $client->slug]) }}" class="btn" data-test="client-new-invoice">
+                    <x-heroicon-o-document-plus class="size-5" aria-hidden="true" />
+                    New invoice
+                </a>
+
                 <button type="button" class="btn btn-outlined" @click="$dispatch('open-modal', 'edit-client')" data-test="client-edit">
                     <x-heroicon-o-pencil-square class="size-5" aria-hidden="true" />
                     Edit

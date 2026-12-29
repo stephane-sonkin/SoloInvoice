@@ -409,3 +409,15 @@ it('refuses one character too many in a description with a line break sent strai
 
     expect(Project::count())->toBe(0);
 });
+
+it('shows the form again with an error when a list is sent instead of a client, and saves nothing', function (): void {
+    $this->actingAs($this->user)
+        ->followingRedirects()
+        ->from(route('project.index'))
+        ->post(route('project.store'), validProjectData($this->client, ['client_id' => ['1', '2']]))
+        ->assertOk()
+        ->assertSee('data-test="error-client_id"', false)
+        ->assertSee('Please choose a valid client.');
+
+    expect(Project::count())->toBe(0);
+});

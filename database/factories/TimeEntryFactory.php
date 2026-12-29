@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Database\Factories;
 
+use App\Models\Invoice;
+use App\Models\InvoiceLine;
 use App\Models\Project;
 use App\Models\TimeEntry;
 use Illuminate\Database\Eloquent\Factories\Factory;
@@ -30,6 +32,23 @@ class TimeEntryFactory extends Factory
             'description' => fake()->sentence(),
             'billable' => true,
         ];
+    }
+
+    /**
+     * Indicate that the time is already on an invoice of the same user, for the client of its project.
+     */
+    public function invoiced(): static
+    {
+        return $this->state(fn (array $attributes): array => [
+            'invoice_line_id' => function (array $attributes): int {
+                $project = Project::query()->findOrFail($attributes['project_id']);
+
+                return InvoiceLine::factory()->for(Invoice::factory()->create([
+                    'user_id' => $project->user_id,
+                    'client_id' => $project->client_id,
+                ]))->create()->id;
+            },
+        ]);
     }
 
     /**
